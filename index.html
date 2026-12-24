@@ -1091,13 +1091,15 @@ for (const x of [8.24, 8.85, 9.46]) {
   for (const a of [-0.15, 0.13]) box(M.black, x + a, x + a + 0.02, 0.7, 0.95, 7.42, 7.435);
 }
 plant(10.15, 7.55, 1.1, 16, -0.05, 0.16);
-// Kanopi dapur menjorok 1 m: rangka hitam, atap Alderon, talang kecil ke taman
-{ const k = group(0, UP + 2.95, 6.55, 0, kanopiDepan), w = xIn(7.6) - 0.06, a = mat(0xdcdcd6, 0.6); k.rotation.x = 0.087;
-  box(a, 6.32, w, 0.05, 0.058, 0, 1.0, k); for (let x = 6.36; x < w - 0.06; x += 0.16) box(a, x, x + 0.06, 0.058, 0.085, 0, 1.0, k);
-  for (const x of [6.32, 7.7, 9.1, w - 0.04]) box(M.black, x, x + 0.04, -0.02, 0.05, 0, 0.94, k);
-  for (const z of [0.02, 0.48]) box(M.black, 6.32, w, 0.01, 0.05, z, z + 0.04, k);
-  box(M.black, 6.31, w + 0.01, -0.04, 0.07, 0.94, 1.04, k); box(M.lamp, 7.95, 9.75, -0.03, -0.02, 0.3, 0.33, k);
-  cyl(M.gutter, 0.03, 0.03, 3.4, 6.36, UP + 1.15, 7.55, kanopiDepan); }
+// Kanopi dapur menjorok 1,9 m, melewati teras kayu (1,45 m) sejauh 40 cm: rangka hitam, atap Alderon, talang di ujung depan
+const kanopiDapur = group(0, 0, 0, 0, up); // ikut tinggi lantai dapur
+{ const KD = 1.9, k = group(0, 2.95, 6.55, 0, kanopiDapur), w = xIn(6.55 + KD) + 0.14, a = mat(0xdcdcd6, 0.6); k.rotation.x = 0.087;
+  box(a, 6.31, w, 0.05, 0.058, 0, KD, k); for (let x = 6.36; x < w - 0.06; x += 0.16) box(a, x, x + 0.06, 0.058, 0.085, 0, KD, k);
+  for (const x of [6.31, 7.42, 8.53, 9.64, w - 0.05]) box(M.black, x, x + 0.05, -0.05, 0.03, 0, KD - 0.06, k);
+  for (let z = 0.02; z < KD - 0.1; z += 0.6) box(M.black, 6.31, w, 0.01, 0.05, z, z + 0.04, k);
+  box(M.black, 6.3, w + 0.01, -0.06, 0.075, KD - 0.06, KD + 0.06, k); box(M.lamp, 7.95, 9.75, -0.06, -0.05, 0.3, 0.33, k);
+  for (const z of [7.45, 8.3]) box(M.black, xIn(z) + 0.05, xIn(z) + 0.11, 2.42, 2.9 - (z - 6.55) * 0.087, z, z + 0.06, kanopiDapur); // tiang pendek di atas tembok pagar
+  cyl(M.black, 0.03, 0.03, 3.25, 6.36, 1.13, 6.55 + KD, kanopiDapur); }
 ROOT = group(0, TM, 0, 0, up); // semua isi taman 50 cm di bawah lantai dapur
 flat(M.grass, [[6.3, 6.55], [xIn(6.55), 6.55], [xIn(12.15), 12.15], [6.3, 15.1]], -0.12, -0.03);
 for (let i = 1; i < 6; i++) soft(M.pave, 6.55, 7.35, -0.05, 0.0, 8.2 + i * 0.68, 8.72 + i * 0.68, ROOT, 0.02);
@@ -1183,7 +1185,7 @@ const ROOMS = {
   mandi: { t: 'Kamar mandi', s: '3,21 m² · 2,11 × 1,58 m · plafon 3,00 m', cam: [[9.62, 2.3, -1.2], [10.9, 2.25, -2.3]], n: ['Granit abu-abu 60 × 60 cm di lantai dan semua dinding, penuh sampai plafon.', 'Pintu UPVC putih 70 × 200 cm.', 'Kabinet wastafel gantung dan cermin berlampu.', 'Boven 100 × 40 cm berkaca buram, tepi bawah 2,00 m dari lantai.', 'Shower di bawah boven dengan sekat kaca 80 cm; lantainya 5 cm lebih rendah daripada lantai toilet.', 'Floor drain kotak 10 × 10 cm di pojok shower.', 'Granit lantai memakai permukaan kasar (matt) supaya tidak licin.'] },
   shower: { t: 'Lantai shower', s: 'Kamar mandi, area basah', cam: [[10.35, 2.75, -1.3], [11.2, 1.2, -2.2]], n: ['Lantai shower 5 cm lebih rendah daripada lantai toilet supaya air tidak meluber.', 'Floor drain kotak 10 × 10 cm di pojok belakang.', 'Lantai dibuat miring tipis sekitar 1–2% ke arah floor drain.'] },
   kecil: { t: 'Laundry & taman kecil', s: 'Laundry 1,43 m² · lantai 1,48 m² · taman 1,94 m²', cam: [[9.8, 2.65, 2.0], [10.35, 2.0, -0.9]], n: ['Mesin cuci di atas tatakan setinggi 10 cm, di bawah rak oak.', 'Lantai kayu dengan bangku, taman kerikil dan bak tanaman di dinding miring.', 'Dinding aksen kotak-kotak sekitar 61 × 58 cm dengan tali air 1,5 cm.', 'Kanopi setengah Alderon tetap, setengah kaca yang bergeser ke atas, masuk ke bawah Alderon.'] },
-  taman: { t: 'Taman', s: '29,6 m² · area trapesium di depan dapur', cam: [[6.9, 1.8, 12.4], [8.6, 1.75, 7.2]], n: ['Taman 50 cm lebih rendah daripada lantai dapur; dari teras kayu turun dua anak tangga.', 'Meja bar 1,84 m dengan tiga kursi menghadap ke dapur, di bawah kanopi Alderon yang menjorok 1 m.', 'Dari carport ke taman hanya naik 25 cm, dengan satu pijakan.', 'Pintu ke carport: pintu baja abu arang 100 × 220 cm, tahan hujan dan panas.', 'Jalur pijakan dari pintu samping ke dapur.', 'Pohon peneduh dan tanaman tepi mengikuti dinding serong.'] },
+  taman: { t: 'Taman', s: '29,6 m² · area trapesium di depan dapur', cam: [[6.9, 1.8, 12.4], [8.6, 1.75, 7.2]], n: ['Taman 50 cm lebih rendah daripada lantai dapur; dari teras kayu turun dua anak tangga.', 'Meja bar 1,84 m dengan tiga kursi menghadap ke dapur, di bawah kanopi Alderon yang menjorok 1,9 m, 40 cm melewati tepi teras kayu supaya hujan tidak masuk.', 'Dari carport ke taman hanya naik 25 cm, dengan satu pijakan.', 'Pintu ke carport: pintu baja abu arang 100 × 220 cm, tahan hujan dan panas.', 'Jalur pijakan dari pintu samping ke dapur.', 'Pohon peneduh dan tanaman tepi mengikuti dinding serong.'] },
 };
 const outside = () => current === 'denah3d' || !!ROOMS[current].luar;
 let zoom = 1, walked = false;
@@ -1197,7 +1199,7 @@ function show(id) {
   document.body.classList.toggle('atap', !!r.luar);
   ao.enabled = !r.luar;
   ceiling.visible = roofGroup.visible = current !== 'denah3d';
-  leftRoof.visible = roofGroup.visible && $('kiri').checked; kanopiDepan.visible = current !== 'denah3d';
+  leftRoof.visible = roofGroup.visible && $('kiri').checked; kanopiDepan.visible = kanopiDapur.visible = current !== 'denah3d';
   renderer.shadowMap.needsUpdate = true;
   orbit.enabled = over;
   const lift = ['kamar3', 'dapur', 'dapur2', 'mandi', 'shower', 'kecil', 'taman'].includes(current) ? UP - 1 : 0;
