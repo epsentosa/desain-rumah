@@ -742,9 +742,9 @@ function pendant(x, z, y, r = 0.2, m = M.black, top = H) {
 const shade = M.black.clone(), linenShade = M.linen.clone();
 shade.side = linenShade.side = THREE.DoubleSide;
 // Cermin sungguhan (memantulkan ruangan)
-function mirror(rad, g) {
-  const o = new Reflector(new THREE.CircleGeometry(rad, 64), { textureWidth: HP ? 512 : 1024, textureHeight: HP ? 512 : 1024, color: 0xc4c8c8 });
-  o.position.z = 0.022; g.add(o);
+function mirror(rad, g, geo = new THREE.CircleGeometry(rad, 64)) {
+  const o = new Reflector(geo, { textureWidth: HP ? 512 : 1024, textureHeight: HP ? 512 : 1024, color: 0xc4c8c8 });
+  o.position.z = 0.022; g.add(o); return o;
 }
 // Rimbun daun kecil di dalam bola berjari-jari r
 function foliage(x, y, z, r, n, p = ROOT) {
@@ -833,7 +833,9 @@ box(M.screen, 0.2, 1.64, 1.0, 1.82, 4.87, 4.905); box(M.black, 0.19, 1.65, 0.99,
 // Bufet di belakang partisi (sisi ruang keluarga)
 cabinet(1.75, 4.68, Math.PI, 1.7, 0.45, 0.15, 0.72, M.oak, 4, { top: M.stone, kick: false });
 for (const x of [0.12, 1.68]) for (const z of [4.3, 4.6]) box(M.black, x - 0.015, x + 0.015, 0, 0.15, z - 0.015, z + 0.015);
-books(0.85, 0.75, 4.4, 7); 
+// TV 43 inci di atas bufet, menghadap ruang baca
+box(M.black, 0.65, 1.15, 0.75, 0.762, 4.36, 4.58); box(M.black, 0.86, 0.94, 0.76, 0.85, 4.47, 4.5);
+soft(M.black, 0.42, 1.38, 0.82, 1.375, 4.45, 4.49, ROOT, 0.008); box(M.screen, 0.43, 1.37, 0.832, 1.365, 4.447, 4.45);
 // Sudut baca dekat jendela samping
 box(M.rug, 0.35, 2.2, 0, 0.012, 1.75, 3.7);
 // Panel dinding dan lukisan di sisi pintu utama
@@ -872,7 +874,7 @@ for (const [x, z] of [[4.4, 6.6], [5.5, 6.6], [4.4, 8.1], [5.5, 8.1]]) spot(x, z
 // ---------- Kamar 2 ----------
 box(M.sageWall, 3.15, 6.1, 0.09, H, 5.364, 5.37);
 bed(5.24, 5.36, Math.PI, 1.6, 2.12, M.oak, M.greenF, 1.25); // kasur 160 x 200 cm
-cabinet(3.15, 5.36, Math.PI / 2, 1.7, 0.56, 0, H, M.oak, 4, { split: 2.5 }); // lemari di dinding kiri, bekas tempat meja komputer
+mirror(0, cabinet(3.15, 5.36, Math.PI / 2, 1.5, 0.56, 0, H, M.white, 3, { split: 2.5 }), new THREE.PlaneGeometry(0.47, 2.37)).position.set(0.75, 1.29, 0.562); // lemari putih 150 cm, tiga pintu, pintu tengah cermin
 box(M.rug, 4.05, 5.95, 0, 0.012, 2.7, 4.4);
 art(5.24, 2.05, 5.36, Math.PI, 0.9, 0.65, 0);
 for (const [x, z] of [[4.2, 3.3], [5.6, 3.3], [4.2, 4.8], [5.6, 4.8]]) spot(x, z);
@@ -1138,12 +1140,12 @@ const ROOMS = {
   depan: { t: 'Tampak depan', s: 'Eksterior Japandi industrial', cam: [[-1.2, 2.3, 20.5], [4.0, 1.75, 9.5]], luar: 1, n: ['Sisi Japandi: bilah kayu jati, dinding putih hangat, tanaman secukupnya.', 'Sisi industrial: acian semen bertali air, kanopi dan topi tembok baja hitam, lampu dinding hitam.', 'Kanopi rangka hollow hitam dengan atap Alderon, lebar 5,9 m, menjorok 2 m menutupi teras dan jendela Kamar 1.', 'Air kanopi teras ditampung talang, turun lewat paralon hitam di tiang, lalu lewat pipa tanam di bawah carport ke parit depan.', 'Di bawahnya ada dua kursi, meja kecil, dan pot bunga kecil.', 'Lantai teras granit abu-abu, carport beton.'] },
   teras: { t: 'Masuk rumah', s: 'Mulai dari teras, berjalan lurus ke pintu', cam: [[2.3, 1.6, 12.3], [2.3, 1.5, 8.5]], n: ['Berjalanlah ke pintu utama; semua pintu terbuka sendiri saat didekati.', 'Teras 8,92 m² dan carport 28,8 m² mengikuti denah.'] },
   tamu: { t: 'Ruang tamu', s: '24,8 m² · 2,95 × 8,39 m · plafon 3,50 m', cam: [[2.72, 1.6, 8.2], [0.75, 1.15, 4.9]], n: ['Sofa L di posisi denah, kain krem dengan bantal terakota dan hijau.', 'Partisi bilah oak setinggi plafon sekaligus tempat TV, cahaya tetap tembus.', 'Gorden dipasang dekat plafon supaya tinggi 3,5 m terasa.', 'Pintu utama 100 × 220 cm.', 'Jendela depan 150 × 210 cm, dua bagian: daun swing 140 cm di atas, kaca mati 70 cm di bawah, kaca polos dengan teralis besi 8 kotak di daun atas.', 'Lantai granit 60 × 60 cm warna krem.'] },
-  baca: { t: 'Ruang baca', s: 'Bagian belakang ruang tamu', cam: [[2.6, 1.6, 0.35], [0.9, 1.1, 4.0]], n: ['Pintu samping 100 × 220 cm.', 'Jendela samping 150 × 210 cm, tiga daun masing-masing 50 cm; model sama dengan jendela ruang tamu.', 'Bufet 1,70 m di balik partisi, sesuai denah.', 'Dinding kanan dikosongkan supaya jalur jalan lega.'] },
+  baca: { t: 'Ruang baca', s: 'Bagian belakang ruang tamu', cam: [[2.6, 1.6, 0.35], [0.9, 1.1, 4.0]], n: ['Pintu samping 100 × 220 cm.', 'Jendela samping 150 × 210 cm, tiga daun masing-masing 50 cm; model sama dengan jendela ruang tamu.', 'Bufet 1,70 m di balik partisi dengan TV 43 inci di atasnya.', 'Dinding kanan dikosongkan supaya jalur jalan lega.'] },
   belakang: { t: 'Dutch door', s: 'Pintu lorong ke taman belakang, 80 × 200 cm', cam: [[4.3, 1.6, 2.0], [5.0, 1.2, 0]], n: ['Daun atas {a} cm ({pa}%) dan daun bawah {b} cm ({pb}%).', 'Papan kayu beralur tegak, tebal 4 cm, dengan kusen 15 cm dan perangkat hitam.', 'Membuka ke luar; engsel di kanan dan gagang di kiri. Daun yang terbuka merapat ke dinding Kamar 3.', 'Buka atau tutup daun atas lewat centang di panel. Daun bawah terbuka saat didekati.'] },
   tamanbelakang: { t: 'Taman belakang', s: 'Dutch door dilihat dari luar', cam: [[4.75, 1.75, -3.7], [5.1, 1.05, 0]], n: ['Undakan seukuran keset, 80 × 50 cm, untuk melepas sandal, 10 cm di atas tanah dan 10 cm di bawah lantai rumah.', 'Kanopi kecil 1,13 × 0,92 m melindungi sandal dan pintu kayu dari hujan.', 'Daun atas terbuka memberi cahaya dan angin ke lorong, sementara daun bawah tetap tertutup.'] },
   lorong: { t: 'Lorong', s: '6,29 m² · 2,90 × 2,17 m · plafon 3,50 m', cam: [[2.45, 1.6, 0.95], [6.2, 1.45, 1.2]], n: ['Tangga ke dapur: 3 anak tangga, tiap langkah naik {r} cm, injakan 28 cm, {t}.', 'Rel gaya Japandi: bilah oak ramping, pegangan oak setinggi 88 cm, dan tiang baja hitam; menerus menutup tepi lantai dapur.', '{d}', '{f}', 'Dutch door ke taman belakang, 80 × 200 cm.'] },
   kamar1: { t: 'Kamar 1', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[3.4, 1.9, 5.8], [5.9, 1.05, 7.0]], n: ['Kasur 160 × 200 cm, dinding kepala warna terakota.', 'Meja rias dangkal 33 cm di sisi kanan.', 'Pintu 90 × 210 cm. Satu jendela swing 70 × 210 cm ke teras, di pojok dekat pintu taman; kaca polos dengan teralis besi 8 kotak di daun atas, ukuran dan modelnya sama persis dengan jendela Kamar 3.'] },
-  kamar2: { t: 'Kamar 2', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[5.95, 1.9, 2.5], [3.9, 1.0, 4.8]], n: ['Kasur 160 × 200 cm, dinding kepala hijau sage.', 'Lemari oak 1,70 m sampai plafon di dinding kiri, jarak ke kasur sekitar 68 cm.', 'Pintu 90 × 210 cm. Tidak ada jendela di denah, jadi perlu ventilasi lain, misalnya exhaust fan.'] },
+  kamar2: { t: 'Kamar 2', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[5.95, 1.9, 2.5], [3.9, 1.0, 4.8]], n: ['Kasur 160 × 200 cm, dinding kepala hijau sage.', 'Lemari putih 1,50 m sampai plafon di dinding kiri, tiga pintu dengan cermin di pintu tengah; jarak ke kasur sekitar 68 cm.', 'Pintu 90 × 210 cm. Tidak ada jendela di denah, jadi perlu ventilasi lain, misalnya exhaust fan.'] },
   kamar3: { t: 'Kamar 3', s: '7,51 m² · 3,00 × 2,50 m · plafon 3,50 m', cam: [[6.5, 2.65, -0.72], [8.85, 1.95, -1.6]], n: ['Jendela aluminium hitam 70 × 210 cm, kaca polos: daun swing 140 cm di atas, kaca mati 70 cm di bawah, teralis besi 8 kotak di daun atas.', 'Ukuran dalam 2,50 × 3,00 m; dinding belakang rata dengan kamar mandi.', 'Kasur 120 × 200 cm di sudut, dinding aksen biru keabuan.', 'Meja belajar 1,20 m dengan rak buku, sesuai denah.', 'Pintu 90 × 210 cm.'] },
   jendela3: { t: 'Jendela Kamar 3', s: 'Aluminium hitam, 70 × 210 cm', cam: [[8.55, 2.3, -0.75], [6.3, 2.12, -2.1]], n: ['Atas: daun swing 70 × 140 cm, membuka ke taman belakang.', 'Bawah: kaca mati 70 × 70 cm, polos tanpa teralis.', 'Kaca polos; aksen kotak-kotak hanya dari teralis besi hitam 8 kotak di sisi dalam daun atas. Daun tetap bisa dibuka ke luar.', 'Tepi bawah jendela 40 cm dari lantai; bagian yang bisa dibuka mulai 110 cm.'] },
   dapur: { t: 'Dapur', s: 'sekitar 25 m² · plafon 3,50 m', cam: [[7.05, 2.65, 1.5], [8.6, 2.05, 4.75]], n: ['Lantai granit Pasadena Calla Grey 60 × 120 cm, permukaan mengilap (polished).', 'Kabinet bawah L hijau sage mengikuti dinding miring, daun meja batu terang, tanpa kabinet atas.', 'Jendela menghadap taman digeser terbuka 1,8 m di atas meja bar luar.', 'Kompor dan cerobong hitam di dinding miring, pelapis keramik kitkat.', 'Meja makan 1,60 m untuk empat orang di tengah.', 'Pintu ke taman 100 × 220 cm.'] },
