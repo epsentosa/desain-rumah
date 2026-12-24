@@ -1062,7 +1062,8 @@ box(M.wall, -0.006, 0, TM - 0.06, 0, 6.55, 12.25, slant); // sisi dalam pagar sa
 // Teras kayu 5 cm di bawah lantai dapur, dua anak tangga ke taman
 for (let z = 6.57; z < 8.0; z += 0.123) box(M.deck, 6.32, xIn(z) - 0.04, -0.11, -0.05, z, z + 0.115);
 box(M.deck, 6.32, xIn(8.0) - 0.04, TM - 0.05, -0.11, 7.98, 8.03);
-for (const [z, y] of [[8.03, -0.2], [8.33, -0.35]]) { box(M.deck, 6.5, 9.3, y - 0.04, y, z, z + 0.31); box(M.black, 6.52, 9.28, TM - 0.05, y - 0.04, z, z + 0.28); }
+for (const [z, y] of [[8.03, -0.2], [8.33, -0.35]]) { box(M.deck, 6.5, 7.5, y - 0.04, y, z, z + 0.31); box(M.black, 6.52, 7.48, TM - 0.05, y - 0.04, z, z + 0.28); }
+box(M.deck, 7.5, 9.3, -0.265, -0.225, 8.03, 8.36); box(M.black, 7.52, 9.28, TM - 0.05, -0.265, 8.03, 8.33); // ke lantai semen: satu anak tangga
 // Meja bar di jendela dapur: papan 1,84 x 0,42 m, tiga kursi menghadap ke dalam
 soft(M.jati, 7.93, 9.77, 1.02, 1.065, 6.52, 6.98, ROOT, 0.012);
 for (const x of [8.0, 9.66]) { box(M.black, x, x + 0.04, -0.05, 1.02, 6.9, 6.94); box(M.black, x, x + 0.04, 0.98, 1.02, 6.56, 6.94); }
@@ -1088,9 +1089,14 @@ flat(M.grass, [[6.3, 6.55], [xIn(6.55), 6.55], [xIn(12.15), 12.15], [6.3, 15.1]]
 for (let i = 1; i < 6; i++) soft(M.pave, 6.55, 7.35, -0.05, 0.0, 8.2 + i * 0.68, 8.72 + i * 0.68, ROOT, 0.02);
 flat(M.gravel, [[7.55, 13.3], [7.55, 15.1 - 1.25 / (gx(12.15) - 6.3) * 2.95], [6.3, 15.1], [6.3, 14.2]], -0.03, -0.01);
 for (const [x, z, h] of [[6.62, 14.3, 0.9], [7.15, 13.95, 0.7]]) plant(x, z, h, 16, -0.02, 0, ROOT, M.leaf2);
+M.ekspos = M.acian.clone(); M.ekspos.color.multiplyScalar(0.86);
 // Kanopi taman 3 m di sisi tembok kanan (jalan setapak tetap terbuka), lantai beton, kandang ayam petelur dan kelinci
 const KX = 7.55, KZ = 15.1 - (KX - 6.3) / (xIn(12.15) - 6.3) * 2.95; // tepi kiri kanopi, ujungnya di dinding serong
-flat(M.concrete, [[KX, 8.0], [xIn(8.0), 8.0], [xIn(12.15), 12.15], [KX, KZ]], -0.08, 0);
+// lantai semen ekspos 10 cm di atas rumput dekat teras, turun sampai 5 cm di saluran sudut depan
+const LK = (x, z) => 0.10 - 0.0057 * (x - KX) - 0.0082 * (z - 8);
+{ const o = flat(M.ekspos, [[KX, 8.0], [xIn(8.0), 8.0], [xIn(12.15), 12.15], [KX, KZ]], -0.2, 0), p = o.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + LK(p.getX(i), p.getZ(i)));
+  o.geometry.computeVertexNormals(); }
 { const k = group(KX, 2.52, 0, 0, kanopiDapur), a = mat(0xdcdcd6, 0.6), z0 = 8.56, zu = KZ + 0.1, w = z => gx(z) + 0.12 - KX; k.rotation.z = 0.087; // miring ke talang di tepi kiri
   flat(a, [[0, z0], [w(z0), z0], [w(12.15), 12.15], [w(12.15), 12.27], [0, zu]], 0.05, 0.058, k);
   for (let z = z0 + 0.02; z < zu - 0.12; z += 0.16) box(a, 0, w(z + 0.06), 0.058, 0.085, z, z + 0.06, k);
@@ -1110,8 +1116,19 @@ const letak = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0, rz = 0) => new THREE.M
 const kawat = (list, p, m = M.steel) => kembar(new THREE.BoxGeometry(1, 1, 1), m, list.map(([a, b, c, d, e, f]) => letak((a + b) / 2, (c + d) / 2, (e + f) / 2, b - a, d - c, f - e)), p);
 const hewan = (bagian, list, p) => { for (const [geo, m, q] of bagian) kembar(geo, m, list.map(t => t.clone().multiply(q)), p); };
 const BOLA = new THREE.SphereGeometry(1, HP ? 10 : 18, HP ? 8 : 12), KERUCUT = new THREE.ConeGeometry(1, 1, 10), BATANG = new THREE.CylinderGeometry(1, 1, 1, 8);
+{ // saluran air kotoran 15 cm bertutup kisi baja: menyusur tembok kanan, dinding serong, bak saring, lalu pipa tanam ke parit
+  const dx = xIn(12.15) - 6.3, dz = 12.15 - 15.1, L = Math.hypot(dx, dz), t = (u, v) => [6.3 + (u * dx - v * dz) / L, 15.1 + (u * dz + v * dx) / L]; // u sepanjang dinding serong, v negatif = ke dalam
+  const kisi = (g, a, b, n0, n1) => { const l = []; for (let q = n0 + 0.012; q < n1 - 0.006; q += 0.024) l.push([a, b, 0.002, 0.008, q, q + 0.007]); kawat(l, g, M.steel); };
+  const saluran = (A, B) => { const p = Math.hypot(B[0] - A[0], B[1] - A[1]), y = LK(...A), g = group(A[0], y, A[1], Math.atan2(B[0] - A[0], B[1] - A[1])); g.rotation.order = 'YXZ'; g.rotation.x = Math.atan2(y - LK(...B), p);
+    box(M.black, -0.075, 0.075, -0.04, 0.002, 0, p, g); for (const x of [-0.082, 0.07]) box(M.steel, x, x + 0.012, -0.04, 0.009, 0, p, g); kisi(g, -0.07, 0.07, 0, p); };
+  const C = [xIn(12.08) - 0.13, 12.08]; saluran([xIn(8.1) - 0.13, 8.1], [C[0], C[1] + 0.05]); saluran(C, t(2.5, -0.13));
+  const [x, z] = t(2.3, -0.25), g = group(x, LK(x, z), z, Math.atan2(-dz, dx)); // bak saring 40 x 40 cm
+  box(M.black, -0.2, 0.2, -0.04, 0.003, -0.2, 0.2, g); kisi(g, -0.19, 0.19, -0.2, 0.2);
+  for (const a of [-0.21, 0.195]) { box(M.steel, a, a + 0.015, -0.04, 0.01, -0.21, 0.21, g); box(M.steel, -0.21, 0.21, -0.04, 0.01, a, a + 0.015, g); }
+  const o = cyl(M.gutter, 0.055, 0.055, 15.5 - z, x, -0.58, (15.5 + z) / 2, scene); o.rotation.x = Math.PI / 2;
+}
 { // kandang ayam petelur 180 x 50 cm: lima sekat, satu ekor per sekat, di dinding serong
-  const dx = xIn(12.15) - 6.3, dz = 12.15 - 15.1, g = group(4.4, 0, -0.06, -Math.PI / 2, group(6.3, 0, 15.1, Math.atan2(-dz, dx))), b = [], ayam = [], telur = [], W = 0.36, z0 = 0, yl = 0.78, yt = 1.26, d = 0.003;
+  const dx = xIn(12.15) - 6.3, dz = 12.15 - 15.1, g = group(4.4, 0.055, -0.24, -Math.PI / 2, group(6.3, 0, 15.1, Math.atan2(-dz, dx))), b = [], ayam = [], telur = [], W = 0.36, z0 = 0, yl = 0.78, yt = 1.26, d = 0.003;
   for (let i = 0; i < 5; i++) {
     const a = z0 + i * W, c = a + W;
     for (const x of [-0.52, -0.03]) for (const z of [a, c - 0.03]) if (z === a ? i === 0 : i === 4) box(M.black, x, x + 0.03, 0, yt, z, z + 0.03, g); // kaki hanya di empat sudut
@@ -1137,7 +1154,7 @@ const BOLA = new THREE.SphereGeometry(1, HP ? 10 : 18, HP ? 8 : 12), KERUCUT = n
     [BATANG, kuning, letak(0, 0.05, 0.035, 0.007, 0.1, 0.007)], [BATANG, kuning, letak(0, 0.05, -0.035, 0.007, 0.1, 0.007)]], ayam, g);
 }
 { // kandang kelinci kecil 100 x 50 cm di tembok kanan dekat dapur, sepertiganya kotak tidur tertutup
-  const g = group(0, TM, 10.3, Math.PI / 2, slant), b = [], d = 0.003, yl = 0.55, yt = 1.05, f = -0.56, k = -0.06;
+  const g = group(-0.18, TM + 0.07, 10.3, Math.PI / 2, slant), b = [], d = 0.003, yl = 0.55, yt = 1.05, f = -0.56, k = -0.06;
   for (const x of [0, 0.96]) for (const z of [f, k - 0.04]) box(M.oak, x, x + 0.04, 0, yt, z, z + 0.04, g);
   for (const y of [yl - 0.04, yt - 0.04]) { for (const z of [f, k - 0.04]) box(M.oak, 0.04, 0.96, y, y + 0.04, z, z + 0.04, g); for (const x of [0, 0.96]) box(M.oak, x, x + 0.04, y, y + 0.04, f, k, g); }
   box(M.jati, -0.04, 1.04, yt, yt + 0.025, f - 0.05, k + 0.02, g); box(M.oak, 0.02, 0.98, yl, yl + 0.35, k - 0.02, k - 0.008, g);
@@ -1229,7 +1246,7 @@ const ROOMS = {
   mandi: { t: 'Kamar mandi', s: '3,21 m² · 2,11 × 1,58 m · plafon 3,00 m', cam: [[9.62, 2.3, -1.2], [10.9, 2.25, -2.3]], n: ['Granit abu-abu 60 × 60 cm di lantai dan semua dinding, penuh sampai plafon.', 'Pintu UPVC putih 70 × 200 cm.', 'Kabinet wastafel gantung dan cermin berlampu.', 'Boven 100 × 40 cm berkaca buram, tepi bawah 2,00 m dari lantai.', 'Shower di bawah boven dengan sekat kaca 80 cm; lantainya 5 cm lebih rendah daripada lantai toilet.', 'Floor drain kotak 10 × 10 cm di pojok shower.', 'Granit lantai memakai permukaan kasar (matt) supaya tidak licin.'] },
   shower: { t: 'Lantai shower', s: 'Kamar mandi, area basah', cam: [[10.35, 2.75, -1.3], [11.2, 1.2, -2.2]], n: ['Lantai shower 5 cm lebih rendah daripada lantai toilet supaya air tidak meluber.', 'Floor drain kotak 10 × 10 cm di pojok belakang.', 'Lantai dibuat miring tipis sekitar 1–2% ke arah floor drain.'] },
   kecil: { t: 'Laundry & taman kecil', s: 'Laundry 1,43 m² · lantai 1,48 m² · taman 1,94 m²', cam: [[9.8, 2.65, 2.0], [10.35, 2.0, -0.9]], n: ['Mesin cuci di atas tatakan setinggi 10 cm, di bawah rak oak.', 'Dek kayu rata dengan lantai laundry dan lantai depan kamar mandi, tanpa undakan.', 'Area kerikil kecil turun 10 cm; bak bunga di tembok hanya setinggi 10 cm, bibirnya rata dengan dek.', 'Dinding aksen kotak-kotak sekitar 56 × 58 cm dengan tali air 1,5 cm hanya di sepanjang bak bunga; dinding dekat mesin cuci polos.', 'Di atas mesin cuci: dak cor. Kanopi hanya di atas taman kecil, 2,2 m sepanjang bak bunga: setengah Alderon tetap, setengah kaca yang bergeser ke atas, masuk ke bawah Alderon.', 'Kaca dibuka dengan katrol: engkol di tembok sebelah mesin cuci, 1,3 m dari lantai.'] },
-  taman: { t: 'Taman', s: '29,6 m² · area trapesium di depan dapur', cam: [[8.0, 2.25, 8.3], [9.4, 1.35, 12.4]], n: ['Taman 50 cm lebih rendah daripada lantai dapur; dari teras kayu turun dua anak tangga.', 'Meja bar 1,84 m dengan tiga kursi menghadap ke dapur, di bawah kanopi Alderon yang menjorok 1,9 m, 40 cm melewati tepi teras kayu supaya hujan tidak masuk.', 'Dari carport ke taman hanya naik 25 cm, dengan satu pijakan.', 'Pintu ke carport: pintu baja abu arang 100 × 220 cm, tahan hujan dan panas.', 'Jalur pijakan dari pintu samping ke dapur.', 'Kanopi Alderon rangka hitam selebar 3 m di sisi tembok; jalan setapak tetap terbuka. Dari teras dapur langsung turun lewat anak tangga ke bawah kanopi.', 'Kandang ayam petelur kecil 180 × 50 cm untuk 5 ekor, satu ekor per sekat, di dinding serong, dengan tempat pakan, pipa minum, baki telur, dan baki kotoran.', 'Kandang kelinci kecil 100 × 50 cm dengan kotak tidur, di tembok kanan dekat dapur.', 'Lantai di bawah kanopi beton supaya mudah disiram; air kanopi masuk talang lalu pipa tanam ke parit depan.'] },
+  taman: { t: 'Taman', s: '29,6 m² · area trapesium di depan dapur', cam: [[8.0, 2.25, 8.3], [9.4, 1.35, 12.4]], n: ['Taman 50 cm lebih rendah daripada lantai dapur; dari teras kayu turun dua anak tangga.', 'Meja bar 1,84 m dengan tiga kursi menghadap ke dapur, di bawah kanopi Alderon yang menjorok 1,9 m, 40 cm melewati tepi teras kayu supaya hujan tidak masuk.', 'Dari carport ke taman hanya naik 25 cm, dengan satu pijakan.', 'Pintu ke carport: pintu baja abu arang 100 × 220 cm, tahan hujan dan panas.', 'Jalur pijakan dari pintu samping ke dapur.', 'Kanopi Alderon rangka hitam selebar 3 m di sisi tembok; jalan setapak tetap terbuka. Dari teras dapur langsung turun lewat anak tangga ke bawah kanopi.', 'Kandang ayam petelur kecil 180 × 50 cm untuk 5 ekor, satu ekor per sekat, di dinding serong, dengan tempat pakan, pipa minum, baki telur, dan baki kotoran.', 'Kandang kelinci kecil 100 × 50 cm dengan kotak tidur, di tembok kanan dekat dapur.', 'Lantai semen ekspos, 10 cm di atas rumput di dekat teras dan turun sampai sekitar 5 cm di ujung saluran, supaya air mengalir sendiri.', 'Drainase kotoran: saluran 15 cm bertutup kisi baja di sepanjang tembok, masuk bak saring 40 × 40 cm, lalu pipa tanam ke parit depan.', 'Air kanopi masuk talang lalu pipa tanam ke parit depan.'] },
 };
 const outside = () => current === 'denah3d' || !!ROOMS[current].luar;
 let zoom = 1, walked = false;
@@ -1354,6 +1371,7 @@ function floorY(x, z) {
   if (x > 10.27 && z > -0.06 && z < 2.17) return UP + KR;
   if (x >= XG && z > 6.5 && z < 15.2) {
     if (z < 8.03) return UP - 0.05;
+    if (x > KX) return z < 8.36 && x < 9.3 ? UP - 0.05 + (TM + LK(x, z) + 0.05) * (z - 8.03) / 0.33 : UP + TM + LK(x, z);
     return x > 6.5 && x < 9.3 && z < 8.64 ? UP - 0.05 + (TM + 0.05) * (z - 8.03) / 0.61 : UP + TM;
   }
   if (x >= XG) return z > -2.87 && z < 15.2 ? UP : 0;
