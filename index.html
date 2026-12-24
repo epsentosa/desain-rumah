@@ -324,11 +324,14 @@ flat(M.granitLt, [[9.4, -2.87], [SX, -2.87], [SX, -1.1], [xR(-1.1), -1.1], [xR(-
 flat(M.granitLt, [[SX, -2.87], [xR(-2.87), -2.87], [xR(-1.1), -1.1], [SX, -1.1]], -0.15, -0.05);
 box(M.granit, SX, 11.7, -0.06, 0.001, -2.86, -2.655); box(M.granit, -0.012, 0.15, -0.06, 0.001, -2.68, -1.1, slant);
 flat(M.terrazzo, [[9.4, -1], [xR(-1), -1], [xR(-0.06), -0.06], [9.4, -0.06]], -0.1, 0);
-flat(M.gravel, [[10.26, -0.06], [xR(-0.06), -0.06], [xR(2.2), 2.2], [10.26, 2.2]], -0.1, 0);
-for (let x = 9.4; x < 10.2; x += 0.123) box(M.deck, x, Math.min(x + 0.115, 10.26), -0.05, 0.02, -0.06, 2.2);
+// Taman kecil: dek kayu rata dengan lantai laundry, area kerikil turun 10 cm
+const KR = -0.1; flat(M.gravel, [[10.26, -0.06], [xIn(-0.06), -0.06], [xIn(2.17), 2.17], [10.26, 2.17]], KR - 0.08, KR);
+for (let x = 9.4; x < 10.2; x += 0.123) box(M.deck, x, Math.min(x + 0.115, 10.26), -0.05, 0, -0.06, 2.2);
+box(M.deck, 10.253, 10.275, KR, 0, -0.06, 2.17); box(M.stone, 10.26, xIn(-0.06), KR, 0, -0.062, -0.045);
 
 // Pondasi terlihat setinggi 1 m
-flat(M.plinth, [[6.12, -2.89], [SX, -2.89], [SX, -1.1], [xR(-1.1) + 0.02, -1.1], [xR(6.55) + 0.02, 6.55], [6.12, 6.55], [6.12, 2.08], [6.94, 2.08], [6.94, 0.32], [6.12, 0.32]], -1.4, -0.012);
+flat(M.plinth, [[6.12, -2.89], [SX, -2.89], [SX, -1.1], [xR(-1.1) + 0.02, -1.1], [xR(-0.06) + 0.02, -0.06], [10.26, -0.06], [10.26, 2.17], [xR(2.17) + 0.02, 2.17], [xR(6.55) + 0.02, 6.55], [6.12, 6.55], [6.12, 2.08], [6.94, 2.08], [6.94, 0.32], [6.12, 0.32]], -1.4, -0.012);
+flat(M.plinth, [[10.26, -0.06], [xIn(-0.06), -0.06], [xIn(2.17), 2.17], [10.26, 2.17]], -1.4, KR - 0.08); flat(M.plinth, [[xIn(-0.06), -0.06], [xR(-0.06) + 0.02, -0.06], [xR(2.17) + 0.02, 2.17], [xIn(2.17), 2.17]], -1.4, -0.012);
 flat(M.plinth, [[SX, -2.89], [xR(-2.89) + 0.02, -2.89], [xR(-1.1) + 0.02, -1.1], [SX, -1.1]], -1.4, -0.062);
 flat(M.plinth, [[6.12, 6.55], [xIn(6.55) + 0.05, 6.55], [xIn(12.15) + 0.05, 12.15], [6.12, 15.2]], -1.4, TM - 0.125);
 box(M.plinth, 0, 0.22, -1.4, 0, 6.5, 12.25, slant);
@@ -445,9 +448,10 @@ const K3 = 3.0, KM = 2.11;           // lebar dalam Kamar 3 dan Kamar Mandi
 const SLOPE = 0.0856, COS = Math.cos(Math.atan(SLOPE)); // kemiringan dinding kanan, dibaca dari gambar
 const STRIP = T + K3 + T;            // sisi dalam kamar mandi / taman
 const KMZ = T + 1.58 * COS;          // ujung dalam kamar mandi
-const DAK = KMZ + T;                 // awal laundry = awal kanopi
-const LDZ = DAK + 0.83 * COS;        // batas laundry - taman
-const CZ = DAK + 3.08 * COS;         // ujung taman = ujung kanopi (3,08 sudah termasuk laundry 0,83)
+const LD = KMZ + T;                  // awal laundry (muka dinding kamar mandi)
+const DAK = LD + 0.83 * COS;         // batas laundry - taman kecil: dak cor sampai di sini, lalu kanopi
+const KM2 = DAK - 0.12;              // muka dalam bibir dak
+const CZ = LD + 3.08 * COS;         // ujung taman = ujung kanopi (3,08 sudah termasuk laundry 0,83)
 const DZ = CZ + T, L = DZ + 4.01 * COS + T; // dapur, lalu sisi luar dinding depan
 const K3Z = T + 2.5;                 // ujung dalam Kamar 3 (7,51 m2 / 3,00 m)
 const xIn = z => STRIP + KM - SLOPE * (z - T), xR = z => xIn(z) + T / COS; // muka dalam / luar dinding kanan
@@ -594,22 +598,23 @@ gutter(STRIP + 0.01, upY(0.1), 0.1, STRIP + 0.01, upY(CZ), CZ);
 pipe(0.03, [STRIP + 0.07, upY(CZ), pz2], elbow);
 pipe(0.03, elbow, [elbow[0], tyB + 0.05, pz2]);
 
-// Dak dan tandon di atas kamar mandi
-prism(M.concrete, [[STRIP, T], [xIn(T), T], [xIn(KMZ), KMZ], [STRIP, KMZ]], 2.85 + UP06, EAVE, roof);
-prism(M.wall, [[STRIP, KMZ], [xR(KMZ), KMZ], [xR(DAK), DAK], [STRIP, DAK]], 2.85 + UP06, 3.34 + UP06, roof);
+// Dak dan tandon di atas kamar mandi dan laundry; plafon laundry = sisi bawah dak yang diaci putih
+prism(M.wall, [[STRIP, LD], [xIn(LD), LD], [xIn(DAK), DAK], [STRIP, DAK]], 2.835 + UP06, 2.852 + UP06, roof);
+prism(M.concrete, [[STRIP, T], [xIn(T), T], [xIn(KM2), KM2], [STRIP, KM2]], 2.85 + UP06, EAVE, roof);
+prism(M.wall, [[STRIP, KM2], [xR(KM2), KM2], [xR(DAK), DAK], [STRIP, DAK]], 2.85 + UP06, 3.34 + UP06, roof);
 // Air hujan di dak: acian miring 2% ke sudut depan-kanan, lubang buang menembus dinding, pipa jatuh ke talang kanopi geser
-prism(M.concrete, [[STRIP, T], [xIn(T), T], [xIn(KMZ), KMZ], [STRIP, KMZ]], EAVE - 0.01, (x, z) => EAVE + 0.01 + 0.02 * (KMZ - z + Math.max(0, xIn(z) - x)), roof);
-{ const z = KMZ - 0.1, y = EAVE + 0.045, xo = xR(z) + 0.07, zt = DAK + 0.12, xt = xR(zt) + 0.06;
+prism(M.concrete, [[STRIP, T], [xIn(T), T], [xIn(KM2), KM2], [STRIP, KM2]], EAVE - 0.01, (x, z) => EAVE + 0.01 + 0.02 * (KM2 - z + Math.max(0, xIn(z) - x)), roof);
+{ const z = KM2 - 0.1, y = EAVE + 0.045, xo = xR(z) + 0.07, zt = DAK + 0.12, xt = xR(zt) + 0.06;
   box(M.steel, xIn(z) - 0.13, xIn(z) - 0.005, EAVE + 0.012, EAVE + 0.022, z - 0.065, z + 0.065, roof); for (let i = 0; i < 5; i++) box(M.black, xIn(z) - 0.12, xIn(z) - 0.015, EAVE + 0.022, EAVE + 0.024, z - 0.052 + i * 0.024, z - 0.042 + i * 0.024, roof);
   pipe(0.04, [xIn(z) - 0.02, y, z], [xo, y - 0.01, z]); pipe(0.04, [xo, y - 0.01, z], [xt, tyB + 0.12, zt]); pipe(0.04, [xt, tyB + 0.12, zt], [xt, tyB + 0.03, zt]);
   for (const q of [[xo, y - 0.01, z], [xt, tyB + 0.12, zt]]) add(new THREE.SphereGeometry(0.044, 16, 12), M.gutter, ...q, roof); }
 const tx = 4.5, tz = (T + KMZ) / 2;
-box(M.concrete, tx - 0.55, tx + 0.55, EAVE, 3.1 + UP06, tz - 0.55, tz + 0.55, roof);
-cyl(M.tank, 0.5, 0.5, 1.15, tx, 3.675 + UP06, tz, roof);
-for (let i = 0; i < 5; i++) add(new THREE.TorusGeometry(0.5, 0.025, 10, 48), M.tank, tx, 3.25 + UP06 + i * 0.21, tz, roof).rotation.x = Math.PI / 2;
-cyl(M.tank, 0.2, 0.5, 0.17, tx, 4.335 + UP06, tz, roof);
-cyl(M.steel, 0.2, 0.2, 0.06, tx, 4.45 + UP06, tz, roof);
-cyl(M.white, 0.02, 0.02, 0.5, tx - 0.6, 3.25 + UP06, tz + 0.3, roof);
+box(M.concrete, tx - 0.55, tx + 0.55, EAVE, 3.16 + UP06, tz - 0.55, tz + 0.55, roof);
+cyl(M.tank, 0.5, 0.5, 1.15, tx, 3.735 + UP06, tz, roof);
+for (let i = 0; i < 5; i++) add(new THREE.TorusGeometry(0.5, 0.025, 10, 48), M.tank, tx, 3.31 + UP06 + i * 0.21, tz, roof).rotation.x = Math.PI / 2;
+cyl(M.tank, 0.2, 0.5, 0.17, tx, 4.395 + UP06, tz, roof);
+cyl(M.steel, 0.2, 0.2, 0.06, tx, 4.51 + UP06, tz, roof);
+cyl(M.white, 0.02, 0.02, 0.5, tx - 0.6, 3.31 + UP06, tz + 0.3, roof);
 
 // Kanopi: setengah atas (sisi atap) Alderon tetap, setengah bawah (sisi talang) kaca.
 // Kaca bergeser dari bawah ke atas dan masuk ke bawah Alderon.
@@ -647,7 +652,7 @@ for (let b = 0; b < BAYS; b++) {
   box(M.steel, x0, e0, -0.015, 0.015, z0, z0 + 0.03, kaca); box(M.steel, x0, e1, -0.015, 0.015, z1 - 0.03, z1, kaca);
 }
 // Katrol: satu tali per daun kaca, lewat roda di rangka atas, menyusuri tembok laundry, turun ke engkol di sebelah mesin cuci
-const px = 0.1, wz = DAK + 0.075, wx = 10.46 - 6.1, tarik = [], TALI = 0.006, LOGAM = mat(0xa4a7aa, 0.35), KAYU = mat(0xa5673a, 0.6);
+const px = 0.1, wz = LD + 0.075, wy = 2.79 + UP06, wx = 10.46 - 6.1, tarik = [], TALI = 0.006, LOGAM = mat(0xa4a7aa, 0.35), KAYU = mat(0xa5673a, 0.6);
 roof.updateWorldMatrix(true, false); canopy.updateWorldMatrix(true, false);
 const keAtap = (x, y, z) => roof.worldToLocal(canopy.localToWorld(new THREE.Vector3(x, y, z)));
 const tali = (a, b) => { const o = cyl(M.rope, TALI, TALI, a.distanceTo(b), 0, 0, 0, roof, 8); o.position.copy(a).lerp(b, 0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); };
@@ -655,12 +660,14 @@ const roda = (v, sumbuY) => { const g = new THREE.Group(); g.position.copy(v); i
   add(new THREE.TorusGeometry(0.036, 0.011, 10, 28), M.steel, 0, 0, 0, g); const h = cyl(LOGAM, 0.03, 0.03, 0.014, 0, 0, 0, g); h.rotation.x = Math.PI / 2; };
 for (let b = 0; b < BAYS; b++) { const z = (rails[b] + rails[b + 1]) / 2, dy = b * 0.018;
   roda(keAtap(px, -0.05, z)); tarik.push(box(M.rope, 0, 1, -0.012, 0, z - 0.006, z + 0.006, canopy));
-  tali(keAtap(px - 0.01 + dy, -0.105, z), keAtap(px - 0.01 + dy, -0.105, wz)); }
-const lx = (wx - STRIP) / Math.cos(TILT), pojok = keAtap(px, -0.105, wz), puncak = keAtap(lx, -0.105, wz), ey0 = 1.3; // ey0 = tinggi engkol dari lantai
+  const p0 = keAtap(px - 0.01 + dy, -0.105, z), p1 = keAtap(px - 0.01 + dy, -0.105, DAK + 0.09), p2 = p1.clone().setY(wy), p3 = p2.clone().setZ(wz);
+  tali(p0, p1); tali(p1, p2); tali(p2, p3); } // turun di bibir dak, lalu di bawah plafon laundry ke tembok
+for (const y of [keAtap(px, -0.085, 0).y, wy + 0.02]) { const g = keAtap(px, 0, DAK + 0.075); g.y = y; roda(g); roof.children[roof.children.length - 1].rotation.y = Math.PI / 2; }
+const pojok = keAtap(px, 0, wz).setY(wy), puncak = new THREE.Vector3(wx, wy, wz), ey0 = 1.3; // ey0 = tinggi engkol dari lantai
 roda(pojok, 1); roda(puncak);
 for (const d of [-0.009, 0.009]) { tali(pojok.clone().add(new THREE.Vector3(0, d, 0)), puncak.clone().add(new THREE.Vector3(0, d, 0))); tali(new THREE.Vector3(wx + d, puncak.y, wz), new THREE.Vector3(wx + d, ey0 + 0.03, wz)); }
-box(M.steel, wx - 0.055, wx + 0.055, ey0 - 0.12, ey0 + 0.12, DAK, DAK + 0.012, roof); // pelat engkol dibaut ke tembok
-for (const d of [-0.05, 0.042]) box(M.steel, wx + d, wx + d + 0.008, ey0 - 0.05, ey0 + 0.05, DAK + 0.012, DAK + 0.12, roof);
+box(M.steel, wx - 0.055, wx + 0.055, ey0 - 0.12, ey0 + 0.12, LD, LD + 0.012, roof); // pelat engkol dibaut ke tembok
+for (const d of [-0.05, 0.042]) box(M.steel, wx + d, wx + d + 0.008, ey0 - 0.05, ey0 + 0.05, LD + 0.012, LD + 0.12, roof);
 const engkol = new THREE.Group(); engkol.position.set(wx, ey0, wz); roof.add(engkol);
 { const t = (m, r1, h, x, y) => { const o = cyl(m, r1, r1, h, x, y, 0, engkol); o.rotation.z = Math.PI / 2; };
   t(M.rope, 0.03, 0.08, 0, 0); t(LOGAM, 0.009, 0.15, 0.03, 0); box(LOGAM, 0.095, 0.105, -0.13, 0.012, -0.01, 0.01, engkol); t(KAYU, 0.014, 0.09, 0.145, -0.12); }
@@ -1032,13 +1039,21 @@ flat(M.terrazzo, [[10.6, -0.9], [xIn(-0.9), -0.9], [xIn(-0.18), -0.18], [10.6, -
 soft(M.white, 10.7, 11.3, 0.12, 0.97, -0.86, -0.27, ROOT, 0.02);
 { const g = group(11.0, 0.52, -0.268); put(new THREE.TorusGeometry(0.17, 0.025, 12, 40), M.steel, 0, 0, 0, g); put(new THREE.CircleGeometry(0.16, 40), M.screen, 0, 0, 0.002, g); }
 box(M.oak, 10.6, 11.4, 0.99, 1.02, -0.88, -0.2); box(M.oak, 10.6, 11.38, 1.6, 1.63, -0.89, -0.6); soft(M.linen, 11.0, 11.3, 1.63, 1.8, -0.87, -0.63, ROOT, 0.03);
-// Dinding aksen kotak-kotak dengan alur tali air 1,5 cm
-{ const plester = mat(0xd3cabb, 0.95), alur = mat(0x9d9384, 1), z0 = -0.9, z1 = 2.17, nz = 5, ny = 6, dz = (z1 - z0) / nz, dy = H / ny, a = 0.0075;
+for (const x of [10.1, 11.0]) cyl(M.lamp, 0.05, 0.05, 0.008, x, 3.432, -0.45); // lampu plafon laundry
+// Dinding aksen kotak-kotak dengan alur tali air 1,5 cm, hanya sepanjang bak bunga; dinding di area laundry polos
+{ const plester = mat(0xd3cabb, 0.95), alur = mat(0x9d9384, 1), z0 = -0.05, z1 = 2.17, nz = 4, ny = 6, dz = (z1 - z0) / nz, dy = H / ny, a = 0.0075;
   box(alur, -0.004, 0, 0, H, z0, z1, slant);
   for (let i = 0; i < nz; i++) for (let j = 0; j < ny; j++) box(plester, -0.018, -0.004, j * dy + a, (j + 1) * dy - a, z0 + i * dz + a, z0 + (i + 1) * dz - a, slant); }
-box(M.concrete, -0.32, -0.02, 0, 0.35, 0, 2.15, slant); box(M.soil, -0.29, -0.05, 0.35, 0.355, 0.03, 2.12, slant);
-for (let i = 0; i < 6; i++) plant(-0.17, 0.2 + i * 0.35, 0.75 + (i % 2) * 0.35, 14, 0.33, 0, slant, i % 2 ? M.leaf : M.leaf2);
-for (const [x, z, r] of [[10.6, 0.5, 0.13], [10.75, 0.72, 0.08], [10.5, 1.1, 0.1]]) ball(M.concrete, r, x, r * 0.3, z).scale.y = 0.6;
+// Bak bunga rendah: 10 cm di atas kerikil, bibirnya rata dengan dek
+box(M.wall, -0.018, 0, KR - 0.05, 0, -0.06, 2.17, slant); box(M.wall, 10.275, xIn(2.16), KR - 0.05, 0.002, 2.158, 2.172);
+for (const [a, b, c, d] of [[-0.32, -0.28, 0, 2.15], [-0.32, -0.018, 0, 0.04], [-0.32, -0.018, 2.11, 2.15]]) box(M.concrete, a, b, KR - 0.05, 0, c, d, slant);
+box(M.soil, -0.29, -0.018, KR - 0.05, -0.02, 0.03, 2.12, slant);
+for (let i = 0; i < 6; i++) plant(-0.15, 0.2 + i * 0.35, 0.6 + (i % 2) * 0.25, 14, -0.04, 0, slant, i % 2 ? M.leaf : M.leaf2);
+{ // kerikil kecil 1,5-4 cm
+  let q = 7; const u = () => (q = (q * 16807) % 2147483647) / 2147483647, n = HP ? 500 : 1100, im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, 0.9), n), d = new THREE.Object3D(), c = new THREE.Color();
+  for (let i = 0; i < n; i++) { const z = -0.03 + u() * 2.17, a = 10.3, b = xIn(z) - (z > -0.02 ? 0.35 : 0.03), k = 0.008 + u() * 0.012;
+    d.position.set(a + u() * (b - a), KR + k * 0.25, z); d.rotation.set(0, u() * 6, 0); d.scale.set(k * 1.25, k * 0.65, k); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.setHSL(0.09, 0.05 + u() * 0.1, 0.45 + u() * 0.4)); }
+  im.receiveShadow = true; ROOT.add(im); }
 
 // ---------- Taman depan (ruang trapesium 29,6 m2) ----------
 const gx = z => z < 12.15 ? xIn(z) : 6.3 + (15.1 - z) / 2.95 * (xIn(12.15) - 6.3);
@@ -1135,7 +1150,7 @@ orbit.maxPolarAngle = Math.PI / 2 - 0.05; orbit.minDistance = 4; orbit.maxDistan
 const ROOMS = {
   jauh: { t: 'Dari jauh', s: 'Rumah lengkap dengan atap', cam: [[19, 12.5, 20], [5.4, 1.4, 4.2]], luar: 1, n: ['Eksterior Japandi industrial: acian semen bertali air, bilah kayu jati, baja hitam, dan dinding putih hangat.', 'Atap pelana 30°, kanopi geser, dak dengan tandon, dan talang diambil dari desain atapmu.', 'Atap di atas ruang tamu, lorong, Kamar 1, dan Kamar 2 adalah usulan, karena belum ada di desain atapmu.', 'Semua talang dimiringkan ke depan, turun lewat pipa, lalu lewat paralon yang ditanam di tanah ke parit di depan rumah.'] },
   atas: { t: 'Dari atas', s: 'Tampak atas seluruh rumah', cam: [[5.4, 32, 5.5], [5.4, 0, 5.45]], luar: 1, n: ['Geser pengatur kanopi untuk menggeser kacanya ke atas atau menutupnya.', 'Matikan atap usulan untuk melihat hanya bagian atap yang sudah kamu desain.'] },
-  samping: { t: 'Dari belakang', s: 'Sisi kanopi, dak, dan tandon', cam: [[20.5, 13, -9.5], [7.2, 2, 2.6]], luar: 1, n: ['Kanopi laundry dan taman kecil: setengah atas Alderon tetap, setengah bawah kaca yang digeser dari bawah ke atas.', 'Tandon berada di dak di atas kamar mandi. Lantai dak miring 2% ke satu sudut; airnya turun lewat pipa ke talang kanopi geser, lalu ke parit depan.', 'Dinding belakang Kamar 3 dan kamar mandi satu garis lurus.', 'Tidak ada air atap yang dibuang ke belakang; semua talang mengalir ke parit depan.'] },
+  samping: { t: 'Dari belakang', s: 'Sisi kanopi, dak, dan tandon', cam: [[20.5, 13, -9.5], [7.2, 2, 2.6]], luar: 1, n: ['Kanopi taman kecil: setengah atas Alderon tetap, setengah bawah kaca yang digeser dari bawah ke atas.', 'Tandon berada di dak di atas kamar mandi; dak diteruskan sampai di atas laundry. Lantai dak miring 2% ke satu sudut; airnya turun lewat pipa ke talang kanopi geser, lalu ke parit depan.', 'Dinding belakang Kamar 3 dan kamar mandi satu garis lurus.', 'Tidak ada air atap yang dibuang ke belakang; semua talang mengalir ke parit depan.'] },
   denah3d: { t: 'Denah 3D', s: 'Seluruh rumah, plafon disembunyikan', cam: [[3.4, 19.5, 18.5], [5.6, 0, 5.3]], n: ['Gaya tropis modern hangat: dinding putih gading, kayu oak, logam hitam, aksen hijau sage dan terakota.', 'Semua pintu kayu jati senada Dutch door, kecuali kamar mandi (UPVC putih) dan pintu taman (baja abu arang); bukaan tanpa pintu berupa tembok polos.', 'Posisi dinding, pintu, jendela, dan perabot utama mengikuti denah terbaru.', 'Plafon 3,50 m di semua ruang, kecuali kamar mandi 3,00 m.', 'Lantai bangunan baru (sisi kanan) {naik} cm lebih tinggi dari bangunan lama.'] },
   depan: { t: 'Tampak depan', s: 'Eksterior Japandi industrial', cam: [[-1.2, 2.3, 20.5], [4.0, 1.75, 9.5]], luar: 1, n: ['Sisi Japandi: bilah kayu jati, dinding putih hangat, tanaman secukupnya.', 'Sisi industrial: acian semen bertali air, kanopi dan topi tembok baja hitam, lampu dinding hitam.', 'Kanopi rangka hollow hitam dengan atap Alderon, lebar 5,9 m, menjorok 2 m menutupi teras dan jendela Kamar 1.', 'Air kanopi teras ditampung talang, turun lewat paralon hitam di tiang, lalu lewat pipa tanam di bawah carport ke parit depan.', 'Di bawahnya ada dua kursi, meja kecil, dan pot bunga kecil.', 'Lantai teras granit abu-abu, carport beton.'] },
   teras: { t: 'Masuk rumah', s: 'Mulai dari teras, berjalan lurus ke pintu', cam: [[2.3, 1.6, 12.3], [2.3, 1.5, 8.5]], n: ['Berjalanlah ke pintu utama; semua pintu terbuka sendiri saat didekati.', 'Teras 8,92 m² dan carport 28,8 m² mengikuti denah.'] },
@@ -1152,7 +1167,7 @@ const ROOMS = {
   dapur2: { t: 'Ruang makan', s: 'Dapur, pandangan ke taman kecil', cam: [[6.55, 2.65, 6.1], [9.2, 2.05, 1.5]], n: ['Bukaan 1,70 m menghubungkan ruang makan dengan taman kecil.', 'Dua lampu gantung hitam di atas meja, tinggi 2,15 m dari lantai.'] },
   mandi: { t: 'Kamar mandi', s: '3,21 m² · 2,11 × 1,58 m · plafon 3,00 m', cam: [[9.62, 2.3, -1.2], [10.9, 2.25, -2.3]], n: ['Granit abu-abu 60 × 60 cm di lantai dan semua dinding, penuh sampai plafon.', 'Pintu UPVC putih 70 × 200 cm.', 'Kabinet wastafel gantung dan cermin berlampu.', 'Boven 100 × 40 cm berkaca buram, tepi bawah 2,00 m dari lantai.', 'Shower di bawah boven dengan sekat kaca 80 cm; lantainya 5 cm lebih rendah daripada lantai toilet.', 'Floor drain kotak 10 × 10 cm di pojok shower.', 'Granit lantai memakai permukaan kasar (matt) supaya tidak licin.'] },
   shower: { t: 'Lantai shower', s: 'Kamar mandi, area basah', cam: [[10.35, 2.75, -1.3], [11.2, 1.2, -2.2]], n: ['Lantai shower 5 cm lebih rendah daripada lantai toilet supaya air tidak meluber.', 'Floor drain kotak 10 × 10 cm di pojok belakang.', 'Lantai dibuat miring tipis sekitar 1–2% ke arah floor drain.'] },
-  kecil: { t: 'Laundry & taman kecil', s: 'Laundry 1,43 m² · lantai 1,48 m² · taman 1,94 m²', cam: [[9.8, 2.65, 2.0], [10.35, 2.0, -0.9]], n: ['Mesin cuci di atas tatakan setinggi 10 cm, di bawah rak oak.', 'Lantai kayu tanpa bangku supaya jalan masuk lega, taman kerikil dan bak tanaman di dinding miring.', 'Dinding aksen kotak-kotak sekitar 61 × 58 cm dengan tali air 1,5 cm.', 'Kanopi setengah Alderon tetap, setengah kaca yang bergeser ke atas, masuk ke bawah Alderon.', 'Kaca dibuka dengan katrol: engkol di tembok sebelah mesin cuci, 1,3 m dari lantai.'] },
+  kecil: { t: 'Laundry & taman kecil', s: 'Laundry 1,43 m² · lantai 1,48 m² · taman 1,94 m²', cam: [[9.8, 2.65, 2.0], [10.35, 2.0, -0.9]], n: ['Mesin cuci di atas tatakan setinggi 10 cm, di bawah rak oak.', 'Dek kayu rata dengan lantai laundry dan lantai depan kamar mandi, tanpa undakan.', 'Area kerikil kecil turun 10 cm; bak bunga di tembok hanya setinggi 10 cm, bibirnya rata dengan dek.', 'Dinding aksen kotak-kotak sekitar 56 × 58 cm dengan tali air 1,5 cm hanya di sepanjang bak bunga; dinding dekat mesin cuci polos.', 'Di atas mesin cuci: dak cor. Kanopi hanya di atas taman kecil, 2,2 m sepanjang bak bunga: setengah Alderon tetap, setengah kaca yang bergeser ke atas, masuk ke bawah Alderon.', 'Kaca dibuka dengan katrol: engkol di tembok sebelah mesin cuci, 1,3 m dari lantai.'] },
   taman: { t: 'Taman', s: '29,6 m² · area trapesium di depan dapur', cam: [[6.9, 1.8, 12.4], [8.6, 1.75, 7.2]], n: ['Taman 50 cm lebih rendah daripada lantai dapur; dari teras kayu turun dua anak tangga.', 'Meja bar 1,84 m dengan tiga kursi menghadap ke dapur, di bawah kanopi Alderon yang menjorok 1,9 m, 40 cm melewati tepi teras kayu supaya hujan tidak masuk.', 'Dari carport ke taman hanya naik 25 cm, dengan satu pijakan.', 'Pintu ke carport: pintu baja abu arang 100 × 220 cm, tahan hujan dan panas.', 'Jalur pijakan dari pintu samping ke dapur.', 'Pohon peneduh dan tanaman tepi mengikuti dinding serong.'] },
 };
 const outside = () => current === 'denah3d' || !!ROOMS[current].luar;
@@ -1238,7 +1253,7 @@ const tags = [['Ruang tamu', '24,8 m²', 1.5, 6.4], ['Lorong', '6,29 m²', 4.6, 
   const id = ['tamu', 'lorong', 'kamar1', 'kamar2', 'kamar3', 'dapur', 'mandi', 'kecil', 'kecil', 'taman', 'teras', 'teras'][i];
   const e = Object.assign(document.createElement('button'), { className: 'tag', onclick: () => show(id) }), sp = document.createElement('span'); sp.textContent = ` · ${b}`; e.append(a, sp); $('tags').append(e); return { e, p: new THREE.Vector3(x, x > 6.3 ? 2.2 : 1.2, z) };
 });
-for (const [a, x, y, z, kiri, depan] of [['Atap pelana 30°', 7.6, 6.0, 4.2], ['Kanopi geser', 10.5, 4.9, 0.6], ['Dak + tandon', 10.6, 6.1, -1.9], ['Talang utama', 11.2, 4.5, 5.2], ['Atap usulan', 2.8, 5.4, 4.2, 1], ['Taman belakang', 4.6, 0.2, -1.6, 0, 2], ['Taman', 8.0, 1.3, 9.6, 0, 1], ['Carport', 3, 0.2, 12.6, 0, 1]]) {
+for (const [a, x, y, z, kiri, depan] of [['Atap pelana 30°', 7.6, 6.0, 4.2], ['Kanopi geser', 10.5, 4.9, 1.1], ['Dak + tandon', 10.6, 6.1, -1.9], ['Talang utama', 11.2, 4.5, 5.2], ['Atap usulan', 2.8, 5.4, 4.2, 1], ['Taman belakang', 4.6, 0.2, -1.6, 0, 2], ['Taman', 8.0, 1.3, 9.6, 0, 1], ['Carport', 3, 0.2, 12.6, 0, 1]]) {
   const e = Object.assign(document.createElement('div'), { className: 'tag diam', textContent: a }); $('tags').append(e); tags.push({ e, p: new THREE.Vector3(x, y, z), luar: 1, kiri, depan });
 }
 $('open').oninput = () => { canopySet($('open').value / 100); renderer.shadowMap.needsUpdate = dirty = true; };
@@ -1275,6 +1290,7 @@ scene.traverse(o => {
 function floorY(x, z) {
   const ramp = x1 => THREE.MathUtils.clamp((x - x1 + ST.run + ST.tread) / (ST.run + ST.tread), 0, 1) * UP;
   if (x > SX && z > -2.67 && z < -1.1) return UP - 0.05;
+  if (x > 10.27 && z > -0.06 && z < 2.17) return UP + KR;
   if (x >= XG && z > 6.5 && z < 15.2) {
     if (z < 8.03) return UP - 0.05;
     return x > 6.5 && x < 7.65 && z < 8.64 ? UP - 0.05 + (TM + 0.05) * (z - 8.03) / 0.61 : UP + TM;
