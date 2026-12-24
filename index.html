@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Desain interior rumah</title>
 <meta name="claude:search" content="Model 3D interaktif interior rumah satu lantai sesuai denah. Pengunjung bisa memilih ruangan, berjalan dari ruang ke ruang seperti tur virtual, dan mengganti suasana siang atau malam. Gaya tropis modern dengan kayu oak, hijau sage, dan terakota.">
@@ -21,7 +21,9 @@
   li{margin-bottom:4px}
   label{display:block;margin-bottom:8px} input[type=range]{width:100%;display:block}
   #hint{color:#5a666c;font-size:12.5px;margin:8px 0 0}
-  html{overflow:hidden}
+  html{overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html,body{height:100%} canvas,#panel button,.tag,#stick{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  button{touch-action:manipulation}
   #tags{position:fixed;inset:0;overflow:hidden;pointer-events:none}
   .tag{position:absolute;left:0;top:0;background:#1d2429e0;color:#fff;padding:3px 8px;border-radius:5px;font-size:12px;text-align:center;white-space:nowrap;pointer-events:none}
   .bersih #panel{display:none}
@@ -34,15 +36,18 @@
   .denah #stick,.bersih #stick{display:none}
   #load{position:fixed;inset:0;display:grid;place-items:center;background:#dfe6e8;font-size:16px;text-align:center;padding:24px}
   @media(max-width:700px),(max-height:500px){
-    #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:60vh;border-radius:12px 12px 0 0;padding:10px 12px}
-    h1,#hint{display:none} #rooms{display:flex;overflow-x:auto} #rooms button{flex:none}
-    button{padding:10px 13px} h2{margin:4px 0} #info{display:inline-block}
-    #size,#notes,label,.opsi{display:none} .buka #size,.buka #notes,.buka label,.buka .opsi{display:block}
-    .tag{font-size:12px;padding:4px 6px} .tag span{display:none}
-    #stick{right:16px;bottom:172px}
+    #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:60vh;max-height:62dvh;border-radius:12px 12px 0 0;overscroll-behavior:contain;
+      padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+    h1,#hint{display:none} #rooms{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px} #rooms::-webkit-scrollbar{display:none} #rooms button{flex:none;margin:0 6px 0 0}
+    button{padding:10px 13px} #info{display:inline-block}
+    #aksi{display:flex;gap:6px;margin-top:8px} #aksi button{flex:1 1 0;min-width:0;margin:0;padding:10px 4px;font-size:13.5px;white-space:nowrap}
+    #name,#size,#notes,label,.opsi{display:none} .buka #name,.buka #size,.buka #notes,.buka label,.buka .opsi{display:block} .buka #name{margin-top:10px}
+    .buka #aksi{position:sticky;bottom:calc(-8px - env(safe-area-inset-bottom));margin:8px -10px calc(-8px - env(safe-area-inset-bottom));padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 10px #0001}
+    .tag{font-size:11.5px;padding:3px 6px} .tag span{display:none}
+    #stick{width:96px;height:96px;right:calc(14px + env(safe-area-inset-right));bottom:calc(var(--bar,110px) + 14px)} #stick i{left:26px;top:26px;width:44px;height:44px}
   }
-  @media(max-height:500px) and (min-width:501px){ /* HP dimiringkan */
-    #panel{max-height:80vh;padding:6px 10px} #name{display:none} .buka #name{display:block} button{padding:8px 11px} #stick{bottom:112px}
+  @media(max-height:500px) and (min-width:501px){ /* HP dimiringkan: ruang dan tombol dalam satu baris */
+    #panel{max-height:80vh;max-height:80dvh} #panel:not(.buka){display:flex;align-items:center;gap:8px} #panel:not(.buka) #rooms{flex:1 1 0;min-width:0;margin:0;padding:0} #panel:not(.buka) #aksi{flex:none;margin:0} #aksi button{flex:none;padding:8px 10px} #rooms button{padding:8px 11px}
   }
 </style>
 <script type="importmap">
@@ -64,9 +69,9 @@
   <div class="opsi">Tempat buffet<br><button data-buffet="dapur" aria-pressed="false">Di dapur</button><button data-buffet="lorong" aria-pressed="true">Di lorong</button></div>
   <label class="cek"><input id="kiri" type="checkbox" checked> Atap usulan bagian kiri</label>
   <label class="cek"><input id="daun" type="checkbox" checked> Daun atas Dutch door terbuka</label>
-  <button id="info" aria-pressed="false">Detail ruang</button>
+  <div id="aksi"><button id="info" aria-pressed="false">Detail ruang</button>
   <button id="night" aria-pressed="false">Suasana malam</button>
-  <button id="save">Simpan PNG</button>
+  <button id="save">Simpan PNG</button></div>
   <p id="hint"></p>
 </div>
 <div id="load">Menyiapkan rumah 3D…</div>
@@ -1162,7 +1167,7 @@ const look = () => { aim.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), M
 const $ = id => document.getElementById(id);
 function show(id) {
   current = ROOMS[id] ? id : 'denah3d'; walked = false; zoom = 1;
-  const r = ROOMS[current], over = outside();
+  const r = ROOMS[current], over = outside(); jari.clear(); fit();
   document.body.classList.toggle('atap', !!r.luar);
   ao.enabled = !r.luar;
   ceiling.visible = roofGroup.visible = current !== 'denah3d';
@@ -1171,7 +1176,7 @@ function show(id) {
   orbit.enabled = over;
   const lift = ['kamar3', 'dapur', 'dapur2', 'mandi', 'shower', 'kecil', 'taman'].includes(current) ? UP - 1 : 0;
   camera.position.set(...r.cam[0]); camera.position.y += lift;
-  if (over) { orbit.target.set(...r.cam[1]); camera.position.sub(orbit.target).multiplyScalar(Math.max(1, 1.25 / camera.aspect)).add(orbit.target); orbit.update(); }
+  if (over) { orbit.target.set(...r.cam[1]); camera.position.sub(orbit.target).multiplyScalar(Math.max(1, (current === 'depan' ? 1.6 : 1.25) / camera.aspect)).add(orbit.target); orbit.update(); }
   else { const d = new THREE.Vector3(...r.cam[1]); d.y += lift; d.sub(camera.position).normalize(); yaw = Math.atan2(d.x, d.z); pitch = Math.asin(d.y); look(); }
   document.body.classList.toggle('denah', over);
   for (const d of doors) { d.open = d.rest; d.g.rotation.y = d.turn * d.rest; }
@@ -1194,24 +1199,39 @@ ao.blendIntensity = 0.9;
 const hide = ao.overrideVisibility.bind(ao); // genteng terpotong tidak ikut perhitungan bayangan sudut
 ao.overrideVisibility = () => { hide(); for (const g of tileGroups) g.visible = false; };
 composer.addPass(new RenderPass(scene, camera)); if (!HP) composer.addPass(ao); composer.addPass(new OutputPass());
+// Di HP panel menempel di bawah: gambar dipusatkan ke bagian layar yang tidak tertutup panel
+const kecil = matchMedia('(max-width:700px),(max-height:500px)'); let bar = 0;
+function ukurPanel() {
+  const n = $('panel'); if (!kecil.matches || document.body.classList.contains('bersih')) bar = 0; else if (!n.classList.contains('buka')) bar = n.offsetHeight;
+  document.documentElement.style.setProperty('--bar', bar + 'px');
+}
 function fit() {
-  camera.aspect = innerWidth / innerHeight;
+  ukurPanel(); const tinggi = Math.max(120, innerHeight - bar);
+  camera.aspect = innerWidth / tinggi;
   const hf = THREE.MathUtils.degToRad(current === 'mandi' || current === 'shower' ? 96 : 88); // sudut pandang mendatar di dalam ruang
   camera.fov = outside() ? 40 : Math.min(80, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hf / 2) / camera.aspect))) / zoom;
   // Panel menutup sisi kiri: geser pusat gambar ke area yang terlihat
-  const off = innerWidth > 700 && innerHeight > 500 && !document.body.classList.contains('bersih') ? 153 : 0;
-  camera.setViewOffset(innerWidth, innerHeight, -off, 0, innerWidth, innerHeight);
+  const off = !kecil.matches && !document.body.classList.contains('bersih') ? 153 : 0;
+  camera.setViewOffset(innerWidth, tinggi, -off, 0, innerWidth, innerHeight);
   camera.updateProjectionMatrix(); dirty = true;
 }
 function resize() { renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight); fit(); }
-addEventListener('resize', resize);
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 350)); addEventListener('pageshow', () => setTimeout(resize, 100));
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false }); // Safari: cubitan memperbesar rumah, bukan halaman
 orbit.addEventListener('change', () => { dirty = true; });
 
 const el = renderer.domElement;
-let drag = null;
-el.addEventListener('pointerdown', e => { if (!orbit.enabled) { drag = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); } });
-el.addEventListener('pointermove', e => { if (!drag || orbit.enabled) return; yaw += (e.clientX - drag[0]) * 0.004; pitch = THREE.MathUtils.clamp(pitch + (e.clientY - drag[1]) * 0.004, -1.3, 1.3); drag = [e.clientX, e.clientY]; look(); });
-for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, () => { drag = null; });
+const jari = new Map(); let cubit = 0; // satu jari melihat sekeliling, dua jari memperbesar
+const jarak = () => { const [a, b] = [...jari.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+el.addEventListener('pointerdown', e => { if (orbit.enabled) return; jari.set(e.pointerId, [e.clientX, e.clientY]); el.setPointerCapture(e.pointerId); if (jari.size === 2) cubit = jarak(); });
+el.addEventListener('pointermove', e => {
+  const q = jari.get(e.pointerId); if (!q || orbit.enabled) return;
+  jari.set(e.pointerId, [e.clientX, e.clientY]);
+  if (jari.size === 2) { const d = jarak(); if (cubit) zoom = THREE.MathUtils.clamp(zoom * d / cubit, 0.9, 2.5); cubit = d; fit(); return; }
+  if (jari.size > 2) return;
+  yaw += (e.clientX - q[0]) * 0.004 / zoom; pitch = THREE.MathUtils.clamp(pitch + (e.clientY - q[1]) * 0.004 / zoom, -1.3, 1.3); look();
+});
+for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, e => { jari.delete(e.pointerId); cubit = 0; });
 el.addEventListener('wheel', e => { if (orbit.enabled) return; e.preventDefault(); zoom = THREE.MathUtils.clamp(zoom * Math.exp(-e.deltaY * 0.001), 0.9, 2.5); fit(); }, { passive: false });
 const keys = new Set(), MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [1, 0], ArrowLeft: [1, 0], KeyD: [-1, 0], ArrowRight: [-1, 0] };
 addEventListener('keydown', e => { if (MOVE[e.code] && !orbit.enabled) { keys.add(e.code); e.preventDefault(); } });
@@ -1231,7 +1251,7 @@ $('kiri').onchange = () => { leftRoof.visible = roofGroup.visible && $('kiri').c
 $('daun').onchange = () => { dutchTop.rest = +$('daun').checked; dirty = true; };
 let night = false;
 $('night').onclick = () => { night = !night; setNight(night); };
-$('info').onclick = () => $('info').setAttribute('aria-pressed', $('panel').classList.toggle('buka'));
+$('info').onclick = () => { const b = $('panel').classList.toggle('buka'); $('info').setAttribute('aria-pressed', b); $('info').textContent = b ? 'Tutup detail' : 'Detail ruang'; if (!b) $('panel').scrollTop = 0; };
 $('save').hidden = self !== top; // unduhan diblokir di dalam bingkai
 $('save').onclick = () => { composer.render(); const a = document.createElement('a'); a.href = el.toDataURL('image/png'); a.download = `interior-${current}.png`; a.click(); };
 
@@ -1340,8 +1360,13 @@ renderer.setAnimationLoop(t => {
   composer.render();
   for (const { e, p, luar, kiri, depan } of tags) {
     e.style.display = outside() && current !== 'depan' && !!ROOMS[current].luar === !!luar && (!kiri || leftRoof.visible) && !(depan === 1 && current === 'samping') && !(depan === 2 && current === 'jauh') ? '' : 'none';
-    v.copy(p).project(camera);
-    e.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-50%)`;
+    e.style.visibility = ''; v.copy(p).project(camera);
+    e.px = (v.x + 1) / 2 * innerWidth; e.py = (1 - v.y) / 2 * innerHeight; e.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-50%)`;
+  }
+  if (kecil.matches && outside()) { // di layar kecil, label yang bertumpuk disembunyikan
+    const ada = [];
+    for (const { e } of tags) { const w = e.offsetWidth / 2, h = e.offsetHeight / 2; if (!w) continue;
+      if (e.px - w < 2 || e.px + w > innerWidth - 2 || ada.some(o => Math.abs(o.x - e.px) < o.w + w + 2 && Math.abs(o.y - e.py) < o.h + h + 2)) e.style.visibility = 'hidden'; else ada.push({ x: e.px, y: e.py, w, h }); }
   }
   $('load').hidden = true; $('load').style.display = 'none';
 });
