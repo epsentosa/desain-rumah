@@ -891,45 +891,28 @@ art(5.24, 2.05, 5.36, Math.PI, 0.9, 0.65, 0);
 for (const [x, z] of [[4.2, 3.3], [5.6, 3.3], [4.2, 4.8], [5.6, 4.8]]) spot(x, z);
 
 ROOT = up;
-// Jendela depan, model dan tinggi sama dengan jendela Kamar 3: kaca mati 50, daun swing 140, ventilasi 20 (total 210 cm)
-// Teralis di sisi dalam, 2 kolom: 8 kotak di daun swing (4 baris) + 4 kotak di kaca mati (2 baris), besi hitam 14 mm
-function teralis(B, w) {
-  for (let i = 0; i <= 2; i++) { const u = i * (w - 0.014) / 2; B(u, u + 0.014, 0.42, 2.3); }
-  for (const y of [0.42, 0.655, 0.893, 1.243, 1.593, 1.943, 2.286]) B(0, w, y, y + 0.014);
-}
-// Ventilasi kaca zigzag: tiga lembar kaca selang-seling luar - dalam - luar, bertumpang 1,5 cm; udara lewat celah 4 cm, hujan tertahan
-const tepiKaca = mat(0xa9cfc6, 0.15);
-function kacaZigzag(B) { // B(bahan, y0, y1, t0, t1); t positif = ke luar
-  [[2.315, 2.375, 0.026], [2.36, 2.42, -0.026], [2.405, 2.465, 0.026]].forEach(([y0, y1, t]) => { B(M.frost, y0, y1, t - 0.003, t + 0.003); B(tepiKaca, y0, y0 + 0.004, t - 0.004, t + 0.004); B(tepiKaca, y1 - 0.004, y1, t - 0.004, t + 0.004); });
-}
-function jendelaDepan(x0, x1, z, engselKanan) { // z = tengah dinding; engselKanan: satu nilai per daun
-  const n = engselKanan.length, lw = (x1 - x0) / n, g = group(0, 0, z, 0, scene), f = (a, b, y0, y1) => box(M.black, a, b, y0, y1, -0.04, 0.04, g);
-  for (const [y0, y1] of [[0.4, 0.44], [0.88, 0.92], [2.28, 2.32], [2.46, 2.5]]) f(x0, x1, y0, y1);
+// Jendela kotak-kotak sesuai foto acuan, total 210 cm: daun swing 140 (2 x 4 kotak) di atas, kaca mati 70 (2 x 2 kotak) di bawah.
+// Garis kotak menyatu dengan kaca. g: x = arah lebar, +z = ke luar; engselKanan: satu nilai per daun
+function jendelaKotak(g, x0, x1, engselKanan) {
+  const n = engselKanan.length, lw = (x1 - x0) / n, f = (a, b, y0, y1) => box(M.black, a, b, y0, y1, -0.05, 0.05, g);
+  for (const [y0, y1] of [[0.4, 0.45], [1.08, 1.13], [2.45, 2.5]]) f(x0, x1, y0, y1);
+  for (let i = 0; i <= n; i++) { const c = Math.min(x1 - 0.025, Math.max(x0 + 0.025, x0 + i * lw)); f(c - 0.025, c + 0.025, 0.4, 2.5); }
   box(M.stone, x0 - 0.03, x1 + 0.03, 0.37, 0.4, -0.13, 0.13, g);
-  for (let i = 0; i <= n; i++) { const c = Math.min(x1 - 0.02, Math.max(x0 + 0.02, x0 + i * lw)); f(c - 0.02, c + 0.02, 0.4, 2.5); }
+  const kotak = (B, u0, u1, y0, y1, baris) => { // kaca dan garis kotak 16 mm
+    B(M.glass, u0, u1, y0, y1, 0.003); const m = (u0 + u1) / 2; B(M.black, m - 0.008, m + 0.008, y0, y1, 0.012);
+    for (let k = 1; k < baris; k++) { const y = y0 + (y1 - y0) * k / baris; B(M.black, u0, u1, y - 0.008, y + 0.008, 0.012); } };
   engselKanan.forEach((kanan, i) => {
-    const a = x0 + i * lw + (i ? 0.02 : 0.04), b = x0 + (i + 1) * lw - (i < n - 1 ? 0.02 : 0.04), w = b - a, d = kanan ? -1 : 1;
-    box(M.glass, a, b, 0.44, 0.88, -0.003, 0.003, g);
-    kacaZigzag((m, y0, y1, t0, t1) => box(m, a, b, y0, y1, t0, t1, g));
-    teralis((u, v, y0, y1) => box(M.black, a + u, a + v, y0, y1, -0.062, -0.048, g), w);
-    const q = group(kanan ? b : a, 0, 0.04, d * -0.45, g), L = (m, u, v, y0, y1, t0, t1) => box(m, Math.min(d * u, d * v), Math.max(d * u, d * v), y0, y1, t0, t1, q);
-    L(M.black, 0, 0.05, 0.925, 2.275, -0.02, 0.02); L(M.black, w - 0.05, w, 0.925, 2.275, -0.02, 0.02); L(M.black, 0, w, 0.925, 0.975, -0.02, 0.02); L(M.black, 0, w, 2.225, 2.275, -0.02, 0.02);
-    L(M.glass, 0.05, w - 0.05, 0.975, 2.225, -0.003, 0.003); L(M.steel, w - 0.035, w - 0.015, 1.5, 1.62, -0.05, -0.02);
+    const a = x0 + i * lw + (i ? 0.025 : 0.05), b = x0 + (i + 1) * lw - (i < n - 1 ? 0.025 : 0.05), w = b - a, d = kanan ? -1 : 1;
+    kotak((m, u, v, y0, y1, t) => box(m, u, v, y0, y1, -t, t, g), a, b, 0.45, 1.08, 2);
+    const q = group(kanan ? b : a, 0, 0.03, d * -0.28, g), L = (m, u, v, y0, y1, t0, t1) => box(m, Math.min(d * u, d * v), Math.max(d * u, d * v), y0, y1, t0, t1, q);
+    for (const [u, v, y0, y1] of [[0, 0.05, 1.135, 2.445], [w - 0.05, w, 1.135, 2.445], [0, w, 1.135, 1.185], [0, w, 2.395, 2.445]]) L(M.black, u, v, y0, y1, -0.025, 0.025);
+    kotak((m, u, v, y0, y1, t) => L(m, u, v, y0, y1, -t, t), 0.05, w - 0.05, 1.185, 2.395, 4);
+    L(M.steel, w - 0.035, w - 0.015, 1.6, 1.72, -0.055, -0.025); // gagang
   });
 }
-jendelaDepan(0.17, 1.67, 8.49, [false, true]); jendelaDepan(5.25, 5.95, 8.67, [true]);
+jendelaKotak(group(0, 0, 8.49, 0, scene), 0.17, 1.67, [false, true]); jendelaKotak(group(0, 0, 8.67, 0, scene), 5.25, 5.95, [true]);
 // ---------- Kamar 3 ----------
-{ // Jendela aluminium hitam 70 x 210 cm: kaca mati 50, daun swing 140, ventilasi 20
-  const a = -2.53, b = -1.83, f = (z0, z1, y0, y1) => box(M.black, 6.15, 6.23, y0, y1, z0, z1, up);
-  f(a, a + 0.04, 0.4, 2.5); f(b - 0.04, b, 0.4, 2.5); for (const [y0, y1] of [[0.4, 0.44], [0.88, 0.92], [2.28, 2.32], [2.46, 2.5]]) f(a, b, y0, y1);
-  box(M.glass, 6.187, 6.193, 0.44, 0.88, a + 0.04, b - 0.04, up);
-  kacaZigzag((m, y0, y1, t0, t1) => box(m, 6.19 - t1, 6.19 - t0, y0, y1, a + 0.04, b - 0.04, up));
-  box(M.stone, 6.07, 6.33, 0.37, 0.4, a - 0.03, b + 0.03, up);
-  teralis((u, v, y0, y1) => box(M.black, 6.238, 6.252, y0, y1, a + 0.04 + u, a + 0.04 + v, up), 0.62);
-  const g = group(6.15, 0, a + 0.04, -0.95, up), w = 0.62; // daun swing, engsel di sisi belakang, membuka ke luar
-  for (const [z0, z1, y0, y1] of [[0, 0.05, 0.925, 2.275], [w - 0.05, w, 0.925, 2.275], [0, w, 0.925, 0.975], [0, w, 2.225, 2.275]]) box(M.black, -0.02, 0.02, y0, y1, z0, z1, g);
-  box(M.glass, -0.003, 0.003, 0.975, 2.225, 0.05, w - 0.05, g); box(M.steel, 0.02, 0.05, 1.5, 1.62, w - 0.035, w - 0.015, g);
-}
+jendelaKotak(group(6.19, 0, 0, -Math.PI / 2, up), -2.53, -1.83, [false]); // 70 x 210 cm, membuka ke taman belakang
 box(M.blue, 9.294, 9.3, 0.09, H, -2.67, -0.17);
 bed(9.29, -2.02, -Math.PI / 2, 1.18, 2.0, M.oak, M.navyF, 1.15);
 box(M.oak, 8.68, 9.29, 0.72, 0.76, -1.38, -0.19); for (const z of [-1.36, -0.22]) box(M.white, 8.72, 9.29, 0, 0.72, z, z + 0.025);
@@ -1171,15 +1154,15 @@ const ROOMS = {
   denah3d: { t: 'Denah 3D', s: 'Seluruh rumah, plafon disembunyikan', cam: [[3.4, 19.5, 18.5], [5.6, 0, 5.3]], n: ['Gaya tropis modern hangat: dinding putih gading, kayu oak, logam hitam, aksen hijau sage dan terakota.', 'Semua pintu kayu jati senada Dutch door, kecuali kamar mandi (UPVC putih) dan pintu taman (baja abu arang); bukaan tanpa pintu berupa tembok polos.', 'Posisi dinding, pintu, jendela, dan perabot utama mengikuti denah terbaru.', 'Plafon 3,50 m di semua ruang, kecuali kamar mandi 3,00 m.', 'Lantai bangunan baru (sisi kanan) {naik} cm lebih tinggi dari bangunan lama.'] },
   depan: { t: 'Tampak depan', s: 'Eksterior Japandi industrial', cam: [[-1.2, 2.3, 20.5], [4.0, 1.75, 9.5]], luar: 1, n: ['Sisi Japandi: bilah kayu jati, dinding putih hangat, tanaman secukupnya.', 'Sisi industrial: acian semen bertali air, kanopi dan topi tembok baja hitam, lampu dinding hitam.', 'Kanopi rangka hollow hitam dengan atap Alderon, lebar 5,9 m, menjorok 2 m menutupi teras dan jendela Kamar 1.', 'Air kanopi teras ditampung talang, turun lewat paralon hitam di tiang, lalu lewat pipa tanam di bawah carport ke parit depan.', 'Di bawahnya ada dua kursi, meja kecil, dan pot bunga kecil.', 'Lantai teras granit abu-abu, carport beton.'] },
   teras: { t: 'Masuk rumah', s: 'Mulai dari teras, berjalan lurus ke pintu', cam: [[2.3, 1.6, 12.3], [2.3, 1.5, 8.5]], n: ['Berjalanlah ke pintu utama; semua pintu terbuka sendiri saat didekati.', 'Teras 8,92 m² dan carport 28,8 m² mengikuti denah.'] },
-  tamu: { t: 'Ruang tamu', s: '24,8 m² · 2,95 × 8,39 m · plafon 3,50 m', cam: [[2.72, 1.6, 8.2], [0.75, 1.15, 4.9]], n: ['Sofa L di posisi denah, kain krem dengan bantal terakota dan hijau.', 'Partisi bilah oak setinggi plafon sekaligus tempat TV, cahaya tetap tembus.', 'Gorden dipasang dekat plafon supaya tinggi 3,5 m terasa.', 'Pintu utama 100 × 220 cm.', 'Jendela depan 150 × 210 cm, dua daun swing: ventilasi 20, daun swing 140, kaca mati 50 cm. Tiap daun berteralis 12 kotak.', 'Lantai granit 60 × 60 cm warna krem.'] },
+  tamu: { t: 'Ruang tamu', s: '24,8 m² · 2,95 × 8,39 m · plafon 3,50 m', cam: [[2.72, 1.6, 8.2], [0.75, 1.15, 4.9]], n: ['Sofa L di posisi denah, kain krem dengan bantal terakota dan hijau.', 'Partisi bilah oak setinggi plafon sekaligus tempat TV, cahaya tetap tembus.', 'Gorden dipasang dekat plafon supaya tinggi 3,5 m terasa.', 'Pintu utama 100 × 220 cm.', 'Jendela depan 150 × 210 cm, dua bagian: daun swing 140 cm di atas, kaca mati 70 cm di bawah, kaca kotak-kotak.', 'Lantai granit 60 × 60 cm warna krem.'] },
   baca: { t: 'Ruang baca', s: 'Bagian belakang ruang tamu', cam: [[2.6, 1.6, 0.35], [0.9, 1.1, 4.0]], n: ['Pintu samping 100 × 220 cm.', 'Kursi baca di samping jendela 1,90 m.', 'Bufet 1,70 m di balik partisi, sesuai denah.', 'Rak dinding sedalam 25–32 cm agar jalur jalan tetap lega.'] },
   belakang: { t: 'Dutch door', s: 'Pintu lorong ke taman belakang, 80 × 200 cm', cam: [[4.3, 1.6, 2.0], [5.0, 1.2, 0]], n: ['Daun atas {a} cm ({pa}%) dan daun bawah {b} cm ({pb}%).', 'Papan kayu beralur tegak, tebal 4 cm, dengan kusen 15 cm dan perangkat hitam.', 'Membuka ke luar; engsel di kanan dan gagang di kiri. Daun yang terbuka merapat ke dinding Kamar 3.', 'Buka atau tutup daun atas lewat centang di panel. Daun bawah terbuka saat didekati.'] },
   tamanbelakang: { t: 'Taman belakang', s: 'Dutch door dilihat dari luar', cam: [[4.75, 1.75, -3.7], [5.1, 1.05, 0]], n: ['Undakan seukuran keset, 80 × 50 cm, untuk melepas sandal, 10 cm di atas tanah dan 10 cm di bawah lantai rumah.', 'Kanopi kecil 1,13 × 0,92 m melindungi sandal dan pintu kayu dari hujan.', 'Daun atas terbuka memberi cahaya dan angin ke lorong, sementara daun bawah tetap tertutup.'] },
   lorong: { t: 'Lorong', s: '6,29 m² · 2,90 × 2,17 m · plafon 3,50 m', cam: [[2.45, 1.6, 0.95], [6.2, 1.45, 1.2]], n: ['Tangga ke dapur: 3 anak tangga, tiap langkah naik {r} cm, injakan 28 cm, {t}.', 'Rel gaya Japandi: bilah oak ramping, pegangan oak setinggi 88 cm, dan tiang baja hitam; menerus menutup tepi lantai dapur.', '{d}', '{f}', 'Dutch door ke taman belakang, 80 × 200 cm.'] },
-  kamar1: { t: 'Kamar 1', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[3.75, 1.65, 6.35], [5.1, 1.2, 8.6]], n: ['Kasur 150 × 200 cm, dinding kepala warna terakota.', 'Lemari 1,85 m sampai plafon; pintu atas untuk koper dan barang musiman.', 'Meja rias dangkal 33 cm di sisi kanan.', 'Pintu 90 × 210 cm. Satu jendela swing 70 × 210 cm ke teras, di pojok dekat pintu taman; ukuran, model, dan teralis 12 kotaknya sama persis dengan jendela Kamar 3.'] },
+  kamar1: { t: 'Kamar 1', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[3.75, 1.65, 6.35], [5.1, 1.2, 8.6]], n: ['Kasur 150 × 200 cm, dinding kepala warna terakota.', 'Lemari 1,85 m sampai plafon; pintu atas untuk koper dan barang musiman.', 'Meja rias dangkal 33 cm di sisi kanan.', 'Pintu 90 × 210 cm. Satu jendela swing 70 × 210 cm ke teras, di pojok dekat pintu taman; kaca kotak-kotak, ukuran dan modelnya sama persis dengan jendela Kamar 3.'] },
   kamar2: { t: 'Kamar 2', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[5.95, 1.9, 2.5], [3.9, 1.0, 4.8]], n: ['Kasur 160 × 200 cm, dinding kepala hijau sage.', 'Lemari oak 1,70 m sampai plafon di dinding kiri, jarak ke kasur sekitar 68 cm.', 'Pintu 90 × 210 cm. Tidak ada jendela di denah, jadi perlu ventilasi lain, misalnya exhaust fan.'] },
-  kamar3: { t: 'Kamar 3', s: '7,51 m² · 3,00 × 2,50 m · plafon 3,50 m', cam: [[6.5, 2.65, -0.72], [8.85, 1.95, -1.6]], n: ['Jendela aluminium hitam 70 × 210 cm: ventilasi 20, daun swing 140, kaca mati 50 cm.', 'Ukuran dalam 2,50 × 3,00 m; dinding belakang rata dengan kamar mandi.', 'Kasur 120 × 200 cm di sudut, dinding aksen biru keabuan.', 'Meja belajar 1,20 m dengan rak buku, sesuai denah.', 'Pintu 90 × 210 cm, lemari 80 cm di sebelahnya.'] },
-  jendela3: { t: 'Jendela Kamar 3', s: 'Aluminium hitam, 70 × 210 cm', cam: [[8.55, 2.3, -0.75], [6.3, 2.12, -2.1]], n: ['Atas: ventilasi kaca zigzag 70 × 20 cm, tiga lembar kaca selang-seling depan dan belakang.', 'Tengah: daun swing 70 × 140 cm, membuka ke taman belakang.', 'Bawah: kaca mati 70 × 50 cm.', 'Teralis hitam 12 kotak di sisi dalam: 8 di daun swing, 4 di kaca mati bawah.', 'Tepi bawah jendela 40 cm dari lantai; bagian yang bisa dibuka mulai 90 cm.'] },
+  kamar3: { t: 'Kamar 3', s: '7,51 m² · 3,00 × 2,50 m · plafon 3,50 m', cam: [[6.5, 2.65, -0.72], [8.85, 1.95, -1.6]], n: ['Jendela aluminium hitam 70 × 210 cm dengan kaca kotak-kotak: daun swing 140 cm di atas, kaca mati 70 cm di bawah.', 'Ukuran dalam 2,50 × 3,00 m; dinding belakang rata dengan kamar mandi.', 'Kasur 120 × 200 cm di sudut, dinding aksen biru keabuan.', 'Meja belajar 1,20 m dengan rak buku, sesuai denah.', 'Pintu 90 × 210 cm, lemari 80 cm di sebelahnya.'] },
+  jendela3: { t: 'Jendela Kamar 3', s: 'Aluminium hitam, 70 × 210 cm', cam: [[8.55, 2.3, -0.75], [6.3, 2.12, -2.1]], n: ['Atas: daun swing 70 × 140 cm, 8 kotak, membuka ke taman belakang.', 'Bawah: kaca mati 70 × 70 cm, 4 kotak.', 'Garis kotak hitam menyatu dengan kaca, sesuai foto acuan.', 'Tepi bawah jendela 40 cm dari lantai; bagian yang bisa dibuka mulai 110 cm.'] },
   dapur: { t: 'Dapur', s: 'sekitar 25 m² · plafon 3,50 m', cam: [[7.05, 2.65, 1.5], [8.6, 2.05, 4.75]], n: ['Lantai granit Pasadena Calla Grey 60 × 120 cm, permukaan mengilap (polished).', 'Kabinet L hijau sage mengikuti dinding miring, daun meja batu terang.', 'Jendela menghadap taman digeser terbuka 1,8 m di atas meja bar luar.', 'Kompor dan cerobong hitam di dinding miring, pelapis keramik kitkat.', 'Meja makan 1,60 m untuk empat orang di tengah.', 'Pintu ke taman 100 × 220 cm.'] },
   dapur2: { t: 'Ruang makan', s: 'Dapur, pandangan ke taman kecil', cam: [[6.55, 2.65, 6.1], [9.2, 2.05, 1.5]], n: ['Bukaan 1,70 m menghubungkan ruang makan dengan taman kecil.', 'Dua lampu gantung hitam di atas meja, tinggi 2,15 m dari lantai.'] },
   mandi: { t: 'Kamar mandi', s: '3,21 m² · 2,11 × 1,58 m · plafon 3,00 m', cam: [[9.62, 2.3, -1.2], [10.9, 2.25, -2.3]], n: ['Granit abu-abu 60 × 60 cm di lantai dan semua dinding, penuh sampai plafon.', 'Pintu UPVC putih 70 × 200 cm.', 'Kabinet wastafel gantung dan cermin berlampu.', 'Boven 100 × 40 cm berkaca buram, tepi bawah 2,00 m dari lantai.', 'Shower di bawah boven dengan sekat kaca 80 cm; lantainya 5 cm lebih rendah daripada lantai toilet.', 'Floor drain kotak 10 × 10 cm di pojok shower.', 'Granit lantai memakai permukaan kasar (matt) supaya tidak licin.'] },
