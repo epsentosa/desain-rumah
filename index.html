@@ -173,10 +173,11 @@ const acianTex = tex(2.4, (g, p) => { // beton ekspos / acian semen
   for (let i = 0; i < 2600; i++) { g.fillStyle = rnd() > 0.5 ? '#7d7b76' : '#c2c0ba'; g.globalAlpha = 0.25; g.fillRect(rnd() * p, rnd() * p, 1 + rnd() * 2, 1 + rnd() * 2); }
   g.globalAlpha = 1;
 }, 1024);
-const kitkatTex = (a, b, grout) => tex(0.6, (g, p) => {
-  const w = p / 12, h = p / 4;
-  g.fillStyle = grout; g.fillRect(0, 0, p, p);
-  for (let i = 0; i < 12; i++) for (let j = 0; j < 4; j++) { g.fillStyle = rnd() > 0.5 ? a : b; g.fillRect(i * w + 1.5, j * h + 1.5, w - 3, h - 3); }
+// AIGA Quantra White 40 x 40: putih mengilap, precut kotak 10 x 10, nat gelap
+const quantraTex = tex(0.4, (g, p) => {
+  const w = p / 4, n = p * 0.0035;
+  g.fillStyle = '#4a4a48'; g.fillRect(0, 0, p, p);
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) { g.fillStyle = ['#fbfbf9', '#f7f7f5', '#f9f9f7'][(i * 3 + k * 5) % 3]; g.fillRect(i * w + n, k * w + n, w - 2 * n, w - 2 * n); }
 });
 const weave = (a, b) => tex(0.25, (g, p) => {
   g.fillStyle = a; g.fillRect(0, 0, p, p);
@@ -206,7 +207,7 @@ const M = {
   jati: wood(woodTex('#b0703f', '#6f3d1b', '#d39a63'), 0.6), alur: mat(0x4a2a15, 0.9),
   plank: map(plankTex, 0.5), tile: map(tileTex, 0.32, { color: 0xe3d8c6 }), terrazzo: map(terrazzoTex('#dcd7cd', '#b9b2a6'), 0.4),
   cala: map(calaTex, 0.2, { color: 0xe4e4e4 }), granit: map(granitTex(['#9b9fa1', '#a0a4a6', '#979b9d', '#9da1a3'], '#7f8385'), 0.3), upvc: mat(0xfafaf8, 0.3), granitLt: map(granitTex(['#85898b', '#898d8f', '#818587', '#878b8d'], '#6c7072'), 0.6),
-  kitkat: map(kitkatTex('#f3efe6', '#eae4d8', '#cfc8bb'), 0.22),
+  quantra: map(quantraTex, 0.12),
   sage: mat(0x93a08a, 0.6), sageWall: mat(0xb4bda8, 0.92), clay: mat(0xc58f72, 0.92), blue: mat(0x9fb0b8, 0.92), white: mat(0xf6f4ef, 0.5),
   black: mat(0x1d1f20, 0.45, { metalness: 0.5 }), chrome: mat(0xd5d8da, 0.18, { metalness: 1 }), brass: mat(0xb38b4d, 0.3, { metalness: 0.9 }),
   steel: mat(0xc6c9ca, 0.38, { metalness: 0.45 }), ceramic: mat(0xffffff, 0.12), stone: mat(0xefebe3, 0.25), screen: mat(0x0b0d0f, 0.12),
@@ -940,16 +941,16 @@ ROOT = up;
 // ---------- Dapur ----------
 // Kabinet bawah: sepanjang dinding miring, sudut, dan sisi jendela depan
 const CT = 0.77; // rangka kabinet; dengan daun meja 3 cm tinggi jadi 80 cm, kedalaman 60 cm
-cabinet(9.92, 2.37, 0, 0.6, 0.585, 0, CT, M.sage, 1, { top: M.stone, handle: M.brass });
+cabinet(9.92, 2.37, 0, 0.6, 0.585, 0, CT, M.oak, 1, { top: M.stone, handle: M.black });
 const KA = 4.235, KB = 5.135, KT = 0.6; // meja khusus kompor: panjang 90, kedalaman 60, tinggi 60 cm
-cabinet(0, 2.43, -Math.PI / 2, KA - 2.435, 0.585, 0, CT, M.sage, 4, { p: slant, top: M.stone, handle: M.brass });
-cabinet(0, KA, -Math.PI / 2, KB - KA, 0.585, 0, KT - 0.03, M.sage, 2, { p: slant, handle: M.brass }); box(M.stone, -0.6, 0, KT - 0.03, KT, KA, KB, slant);
-cabinet(0, KB + 0.005, -Math.PI / 2, 5.73 - KB - 0.005, 0.585, 0, CT, M.sage, 1, { p: slant, top: M.stone, handle: M.brass });
-box(M.kitkat, -0.012, 0, KT, 0.8, KA, KB, slant);
-box(M.sage, -0.94, 0, 0.08, CT, 5.785, 6.32, slant); box(M.stone, -0.96, 0, CT, CT + 0.03, 5.75, 6.35, slant);
-cabinet(9.95, 6.35, Math.PI, 1.95, 0.585, 0, CT, M.sage, 4, { top: M.stone, handle: M.brass });
+cabinet(0, 2.43, -Math.PI / 2, KA - 2.435, 0.585, 0, CT, M.oak, 4, { p: slant, top: M.stone, handle: M.black });
+cabinet(0, KA, -Math.PI / 2, KB - KA, 0.585, 0, KT - 0.03, M.oak, 2, { p: slant, handle: M.black }); box(M.stone, -0.6, 0, KT - 0.03, KT, KA, KB, slant);
+cabinet(0, KB + 0.005, -Math.PI / 2, 5.73 - KB - 0.005, 0.585, 0, CT, M.oak, 1, { p: slant, top: M.stone, handle: M.black });
+box(M.quantra, -0.012, 0, KT, 0.8, KA, KB, slant);
+for (const x of [-0.94, -0.47]) box(M.oak, x, x + 0.47, 0.08, CT, 5.785, 6.32, slant); box(M.stone, -0.96, 0, CT, CT + 0.03, 5.75, 6.35, slant);
+cabinet(9.95, 6.35, Math.PI, 1.95, 0.585, 0, CT, M.oak, 4, { top: M.stone, handle: M.black });
 // Dinding belakang kompor
-box(M.kitkat, -0.012, 0, 0.8, 1.55, 2.43, 6.33, slant); box(M.kitkat, 9.5, 10.09, 0.8, 1.55, 2.37, 2.382); box(M.kitkat, 7.96, 10.75, 0.8, 1.07, 6.338, 6.35);
+box(M.quantra, -0.012, 0, 0.8, 1.6, 2.43, 6.33, slant); box(M.quantra, 9.5, 10.09, 0.8, 1.6, 2.37, 2.382); box(M.quantra, 7.96, 10.75, 0.8, 1.07, 6.338, 6.35);
 // Kompor Rinnai RI-712GA putih, 2 tungku, 71,2 x 41,5 x 20,1 cm, duduk di meja 60 cm; tatakan panci setinggi 80,1 cm
 { const zk = (KA + KB) / 2, x0 = -0.545, x1 = -0.13, xm = -0.32; // x0 = sisi depan
   for (const x of [x0 + 0.05, x1 - 0.05]) for (const z of [-0.3, 0.3]) cyl(M.black, 0.018, 0.018, 0.03, x, KT + 0.015, zk + z, slant);
@@ -1318,7 +1319,7 @@ const ROOMS = {
   kamar2: { t: 'Kamar 2', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[5.95, 1.9, 2.5], [3.9, 1.0, 4.8]], n: ['Kasur 160 × 200 cm, dinding kepala hijau sage.', 'Lemari putih 1,50 m sampai plafon di dinding kiri, tiga pintu dengan cermin di pintu tengah; jarak ke kasur sekitar 68 cm.', 'Listrik: saklar di dekat pintu dan di samping kasur; stop kontak 2 di samping kasur, 2 × 2 di bawah, dan 1 di atas untuk AC.', 'Pintu 90 × 210 cm. Tidak ada jendela di denah, jadi perlu ventilasi lain, misalnya exhaust fan.'] },
   kamar3: { t: 'Kamar 3', s: '7,51 m² · 3,00 × 2,50 m · plafon 3,50 m', cam: [[6.5, 2.65, -0.72], [8.85, 1.95, -1.6]], n: ['Jendela aluminium hitam 70 × 210 cm, kaca polos: daun swing 140 cm di atas, kaca mati 70 cm di bawah, teralis besi 8 kotak di daun atas.', 'Ukuran dalam 2,50 × 3,00 m; dinding belakang rata dengan kamar mandi.', 'Kasur 120 × 200 cm di sudut, dinding aksen biru keabuan.', 'Meja belajar 1,20 m dengan rak buku, sesuai denah.', 'Listrik: saklar di dekat pintu dan di kepala kasur; stop kontak 3 di meja belajar, 2 di kepala kasur, 2 × 2 di bawah, dan 1 di atas untuk AC.', 'Pintu 90 × 210 cm.'] },
   jendela3: { t: 'Jendela Kamar 3', s: 'Aluminium hitam, 70 × 210 cm', cam: [[8.55, 2.3, -0.75], [6.3, 2.12, -2.1]], n: ['Atas: daun swing 70 × 140 cm, membuka ke taman belakang.', 'Bawah: kaca mati 70 × 70 cm, polos tanpa teralis.', 'Kaca polos; aksen kotak-kotak hanya dari teralis besi hitam 8 kotak di sisi dalam daun atas. Daun tetap bisa dibuka ke luar.', 'Tepi bawah jendela 40 cm dari lantai; bagian yang bisa dibuka mulai 110 cm.'] },
-  dapur: { t: 'Dapur', s: 'sekitar 25 m² · plafon 3,50 m', cam: [[7.05, 2.65, 1.5], [8.6, 2.05, 4.75]], n: ['Lantai granit Pasadena Calla Grey 60 × 60 cm, permukaan mengilap (polished).', 'Meja dapur setinggi 80 cm, kedalaman 60 cm; bak cuci 80 × 50 cm.', 'Kabinet bawah L hijau sage mengikuti dinding miring, daun meja batu terang, tanpa kabinet atas.', 'Jendela menghadap taman digeser terbuka 1,8 m di atas meja bar luar.', 'Kompor Rinnai RI-712GA putih, 2 tungku, di meja khusus 90 × 60 cm setinggi 60 cm; permukaan kompor jadi rata dengan meja dapur 80 cm. Cerobong hitam di atasnya, dinding keramik kitkat.', 'Kulkas di samping pintu ke taman; dispenser di ujung meja dapur.', 'Freezer box RSA CF-110, 100 liter (54,6 × 47,9 × 85,4 cm) di dekat bukaan taman kecil.', 'Meja makan 1,60 m untuk empat orang di tengah.', 'Pintu ke taman 90 × 210 cm.', 'Listrik: stop kontak 3 di tiap sudut meja dapur (belakang, depan, dan dekat bar), 1 rendah khusus kulkas, 1 rendah khusus freezer, 1 untuk cerobong, dan 2 × 2 di dinding bawah. Saklar di dinding kiri dekat pintu taman dan di ujung tangga lorong.'] },
+  dapur: { t: 'Dapur', s: 'sekitar 25 m² · plafon 3,50 m', cam: [[7.05, 2.65, 1.5], [8.6, 2.05, 4.75]], n: ['Lantai granit Pasadena Calla Grey 60 × 60 cm, permukaan mengilap (polished).', 'Meja dapur setinggi 80 cm, kedalaman 60 cm; bak cuci 80 × 50 cm.', 'Kabinet bawah L kayu oak natural bergaya Japandi, gagang hitam tipis, mengikuti dinding miring, daun meja batu terang, tanpa kabinet atas.', 'Jendela menghadap taman digeser terbuka 1,8 m di atas meja bar luar.', 'Kompor Rinnai RI-712GA putih, 2 tungku, di meja khusus 90 × 60 cm setinggi 60 cm; permukaan kompor jadi rata dengan meja dapur 80 cm. Cerobong hitam di atasnya, dinding keramik AIGA Quantra White 40 × 40 cm, putih mengilap motif kotak, setinggi 80 cm.', 'Kulkas di samping pintu ke taman; dispenser di ujung meja dapur.', 'Freezer box RSA CF-110, 100 liter (54,6 × 47,9 × 85,4 cm) di dekat bukaan taman kecil.', 'Meja makan 1,60 m untuk empat orang di tengah.', 'Pintu ke taman 90 × 210 cm.', 'Listrik: stop kontak 3 di tiap sudut meja dapur (belakang, depan, dan dekat bar), 1 rendah khusus kulkas, 1 rendah khusus freezer, 1 untuk cerobong, dan 2 × 2 di dinding bawah. Saklar di dinding kiri dekat pintu taman dan di ujung tangga lorong.'] },
   dapur2: { t: 'Ruang makan', s: 'Dapur, pandangan ke taman kecil', cam: [[6.5, 2.65, 5.45], [9.2, 2.05, 1.5]], n: ['Bukaan 1,70 m menghubungkan ruang makan dengan taman kecil.', 'Dua lampu gantung hitam di atas meja, tinggi 2,15 m dari lantai.'] },
   mandi: { t: 'Kamar mandi', s: '3,21 m² · 2,11 × 1,58 m · plafon 3,00 m', cam: [[9.62, 2.3, -1.2], [10.9, 2.25, -2.3]], n: ['Granit abu-abu 60 × 60 cm di lantai dan semua dinding, penuh sampai plafon.', 'Pintu UPVC putih 70 × 200 cm.', 'Kabinet wastafel gantung dan cermin berlampu.', 'Listrik: 1 stop kontak bertutup di samping wastafel, jauh dari shower. Saklarnya di luar, di sebelah bukaan laundry.', 'Boven 100 × 40 cm berkaca buram, tepi bawah 2,00 m dari lantai.', 'Shower di bawah boven dengan sekat kaca 80 cm; lantainya 5 cm lebih rendah daripada lantai toilet.', 'Floor drain kotak 10 × 10 cm di pojok shower.', 'Granit lantai memakai permukaan kasar (matt) supaya tidak licin.'] },
   shower: { t: 'Lantai shower', s: 'Kamar mandi, area basah', cam: [[10.35, 2.75, -1.3], [11.2, 1.2, -2.2]], n: ['Lantai shower 5 cm lebih rendah daripada lantai toilet supaya air tidak meluber.', 'Floor drain kotak 10 × 10 cm di pojok belakang.', 'Lantai dibuat miring tipis sekitar 1–2% ke arah floor drain.'] },
