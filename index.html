@@ -586,7 +586,8 @@ for (let z = DAK + 0.3; z < L; z += 0.6) {
 }
 for (const [z, y] of [[DAK, tyB], [TZ, tyF]]) box(M.gutter, xR(z), xR(z) + 0.12, y, y + 0.09, z - 0.006, z + 0.006, roof); // tutup ujung
 // Lubang buang di titik terendah (ujung depan), belok kembali ke dinding, turun, lalu keluar ke depan
-const drop = [[TZ - 0.08, tyF], [TZ - 0.08, tyF - 0.12], [L - 0.12, tyF - 0.42], [L - 0.12, -1.22], [12.2 + 2.87, -1.24], [15.7 + 2.87, -1.27]].map(([z, y]) => [xR(z) + 0.06, y, z]);
+const drop = [[TZ - 0.08, tyF], [TZ - 0.08, tyF - 0.12], [L - 0.12, tyF - 0.42], [L - 0.12, -0.97], [9.8 + 2.87, -0.99]].map(([z, y]) => [xR(z) + 0.06, y, z]);
+drop.push([3.9, -1.0, 9.8 + 2.87]); // lewat bawah tembok ke bak kontrol BK2 di bawah kandang kelinci
 for (let i = 1; i < drop.length; i++) {
   pipe(0.04, drop[i - 1], drop[i]);
   if (i < drop.length - 1) add(new THREE.SphereGeometry(0.044, 16, 12), M.gutter, ...drop[i], roof); // siku
@@ -940,16 +941,15 @@ ROOT = up;
 // Kabinet bawah: sepanjang dinding miring, sudut, dan sisi jendela depan
 const CT = 0.77; // rangka kabinet; dengan daun meja 3 cm tinggi jadi 80 cm, kedalaman 60 cm
 cabinet(9.92, 2.37, 0, 0.6, 0.585, 0, CT, M.sage, 1, { top: M.stone, handle: M.brass });
-const KA = 3.635, KB = 4.535, KT = 0.6; // meja khusus kompor: panjang 90, kedalaman 60, tinggi 60 cm
-cabinet(0, 2.43, -Math.PI / 2, KA - 2.435, 0.585, 0, CT, M.sage, 2, { p: slant, top: M.stone, handle: M.brass });
+const KA = 4.235, KB = 5.135, KT = 0.6; // meja khusus kompor: panjang 90, kedalaman 60, tinggi 60 cm
+cabinet(0, 2.43, -Math.PI / 2, KA - 2.435, 0.585, 0, CT, M.sage, 4, { p: slant, top: M.stone, handle: M.brass });
 cabinet(0, KA, -Math.PI / 2, KB - KA, 0.585, 0, KT - 0.03, M.sage, 2, { p: slant, handle: M.brass }); box(M.stone, -0.6, 0, KT - 0.03, KT, KA, KB, slant);
-cabinet(0, KB + 0.005, -Math.PI / 2, 5.73 - KB - 0.005, 0.585, 0, CT, M.sage, 2, { p: slant, top: M.stone, handle: M.brass });
+cabinet(0, KB + 0.005, -Math.PI / 2, 5.73 - KB - 0.005, 0.585, 0, CT, M.sage, 1, { p: slant, top: M.stone, handle: M.brass });
 box(M.kitkat, -0.012, 0, KT, 0.8, KA, KB, slant);
 box(M.sage, -0.94, 0, 0.08, CT, 5.785, 6.32, slant); box(M.stone, -0.96, 0, CT, CT + 0.03, 5.75, 6.35, slant);
 cabinet(9.95, 6.35, Math.PI, 1.95, 0.585, 0, CT, M.sage, 4, { top: M.stone, handle: M.brass });
-cabinet(7.94, 6.35, Math.PI, 0.47, 0.585, 0, CT, M.oak, 1, { top: M.stone });
 // Dinding belakang kompor
-box(M.kitkat, -0.012, 0, 0.8, 1.55, 2.43, 6.33, slant); box(M.kitkat, 9.5, 10.09, 0.8, 1.55, 2.37, 2.382); box(M.kitkat, 7.47, 10.75, 0.8, 1.07, 6.338, 6.35);
+box(M.kitkat, -0.012, 0, 0.8, 1.55, 2.43, 6.33, slant); box(M.kitkat, 9.5, 10.09, 0.8, 1.55, 2.37, 2.382); box(M.kitkat, 7.96, 10.75, 0.8, 1.07, 6.338, 6.35);
 // Kompor Rinnai RI-712GA putih, 2 tungku, 71,2 x 41,5 x 20,1 cm, duduk di meja 60 cm; tatakan panci setinggi 80,1 cm
 { const zk = (KA + KB) / 2, x0 = -0.545, x1 = -0.13, xm = -0.32; // x0 = sisi depan
   for (const x of [x0 + 0.05, x1 - 0.05]) for (const z of [-0.3, 0.3]) cyl(M.black, 0.018, 0.018, 0.03, x, KT + 0.015, zk + z, slant);
@@ -958,16 +958,19 @@ box(M.kitkat, -0.012, 0, 0.8, 1.55, 2.43, 6.33, slant); box(M.kitkat, 9.5, 10.09
   for (const q of [-0.19, 0.19]) { const k = cyl(M.black, 0.026, 0.026, 0.028, x0, KT + 0.09, zk + q, slant); k.rotation.z = Math.PI / 2; box(M.chrome, x0 - 0.018, x0 - 0.013, KT + 0.07, KT + 0.11, zk + q - 0.004, zk + q + 0.004, slant);
     cyl(M.steel, 0.11, 0.11, 0.004, xm, KT + 0.164, zk + q, slant); cyl(M.brass, 0.05, 0.055, 0.022, xm, KT + 0.176, zk + q, slant); put(new THREE.TorusGeometry(0.1, 0.005, 8, 36), M.black, xm, KT + 0.18, zk + q, slant).rotation.x = Math.PI / 2;
     for (let a = 0; a < 6; a++) { const g = group(xm, KT, zk + q, a * Math.PI / 3, slant); box(M.black, 0.045, 0.115, 0.187, 0.201, -0.004, 0.004, g); box(M.black, 0.105, 0.113, 0.164, 0.201, -0.004, 0.004, g); } } }
-box(M.black, -0.48, 0, 1.6, 1.67, 3.7, 4.47, slant); box(M.black, -0.28, 0, 1.67, H, 3.94, 4.23, slant);
-cyl(M.steel, 0.1, 0.09, 0.13, -0.32, KT + 0.268, 3.895, slant); cyl(M.black, 0.03, 0.03, 0.02, -0.32, KT + 0.343, 3.895, slant);
+box(M.black, -0.48, 0, 1.6, 1.67, 4.3, 5.07, slant); box(M.black, -0.28, 0, 1.67, H, 4.54, 4.83, slant);
+cyl(M.steel, 0.1, 0.09, 0.13, -0.32, KT + 0.268, 4.495, slant); cyl(M.black, 0.03, 0.03, 0.02, -0.32, KT + 0.343, 4.495, slant);
 // Bak cuci di bawah jendela
 box(M.steel, 9.1, 9.9, CT + 0.025, CT + 0.035, 5.79, 6.29); box(M.black, 9.14, 9.86, CT + 0.03, CT + 0.037, 5.83, 6.18); // bak cuci 80 x 50 cm
 cyl(M.brass, 0.014, 0.014, 0.3, 9.5, CT + 0.18, 6.24); { const t = put(new THREE.TorusGeometry(0.08, 0.013, 12, 24, Math.PI), M.brass, 9.5, CT + 0.33, 6.16); t.rotation.y = Math.PI / 2; }
-// Kulkas dan dispenser
-soft(M.steel, 9.32, 9.89, 0.03, 1.85, 2.4, 3.0, ROOT, 0.02); box(M.black, 9.33, 9.88, 1.18, 1.187, 3.0, 3.002); box(M.black, 9.38, 9.4, 1.25, 1.7, 3.0, 3.025); box(M.black, 9.38, 9.4, 0.6, 1.1, 3.0, 3.025);
-soft(M.white, 7.55, 7.85, 0.8, 1.25, 5.95, 6.28, ROOT, 0.02);
+// Kulkas di samping pintu ke taman, menghadap ruang makan; dispenser di ujung meja dapur
+soft(M.steel, 7.35, 7.92, 0.03, 1.85, 5.7, 6.3, ROOT, 0.02); box(M.black, 7.36, 7.91, 1.18, 1.187, 5.698, 5.7); box(M.black, 7.84, 7.86, 1.25, 1.7, 5.675, 5.7); box(M.black, 7.84, 7.86, 0.6, 1.1, 5.675, 5.7);
+// Freezer box RSA CF-110, 100 liter: 54,6 x 47,9 x 85,4 cm, tutup dibuka ke atas
+soft(M.white, 9.342, 9.888, 0.04, 0.77, 2.44, 2.919, ROOT, 0.015); soft(M.white, 9.342, 9.888, 0.776, 0.854, 2.44, 2.919, ROOT, 0.02); box(M.screen, 9.35, 9.88, 0.768, 0.778, 2.445, 2.914);
+box(M.chrome, 9.555, 9.675, 0.775, 0.795, 2.919, 2.935); box(M.screen, 9.76, 9.86, 0.1, 0.2, 2.918, 2.922); for (const x of [9.38, 9.82]) for (const z of [2.48, 2.86]) cyl(M.black, 0.02, 0.02, 0.04, x, 0.02, z);
+soft(M.white, 8.04, 8.34, 0.8, 1.25, 5.95, 6.28, ROOT, 0.02);
  
-{ const b = box(M.oak, -0.05, -0.03, CT + 0.03, 1.2, 4.8, 5.1, slant); b.rotation.z = 0.08; }
+{ const b = box(M.oak, -0.05, -0.03, CT + 0.03, 1.2, 3.35, 3.65, slant); b.rotation.z = 0.08; }
 for (let i = 0; i < 3; i++) cyl(M.white, 0.05, 0.05, 0.16, -0.14, CT + 0.11, 5.35 + i * 0.14, slant);
 // Meja makan
 const TX = 8.5, TZ = 3.85;
@@ -1093,11 +1096,14 @@ for (const x of [8.24, 8.85, 9.46]) {
   soft(M.jati, x - 0.19, x + 0.19, 0.68, 0.72, 7.05, 7.43, ROOT, 0.015); box(M.jati, x - 0.17, x + 0.17, 0.86, 0.95, 7.4, 7.42);
   for (const a of [-0.15, 0.13]) box(M.black, x + a, x + a + 0.02, 0.7, 0.95, 7.42, 7.435);
 }
-plant(10.42, 6.86, 1.1, 16, -0.05, 0.16);
-// Tutup kotak tanam di dek: sumur bor di depan pintu dapur, pompa air di pojok dekat pot (bisa dibuka)
-for (const [a, b, c, d] of [[6.62, 7.12, 7.06, 7.56], [9.72, 10.32, 7.3, 7.9]]) { box(M.deck, a + 0.012, b - 0.012, -0.06, -0.046, c + 0.012, d - 0.012);
+plant(10.4, 7.66, 1.1, 16, -0.05, 0.16);
+// Tutup kotak tanam di dek: sumur bor di depan pintu dapur, pompa air di pojok (bisa dibuka)
+for (const [a, b, c, d] of [[6.62, 7.12, 7.06, 7.56]]) { box(M.deck, a + 0.012, b - 0.012, -0.06, -0.046, c + 0.012, d - 0.012);
   for (const [e, f, g, h] of [[a, a + 0.012, c, d], [b - 0.012, b, c, d], [a, b, c, c + 0.012], [a, b, d - 0.012, d]]) box(M.black, e, f, -0.06, -0.045, g, h);
   box(M.black, (a + b) / 2 - 0.06, (a + b) / 2 + 0.06, -0.047, -0.042, d - 0.09, d - 0.06); }
+// Tutup pompa 60 x 61 cm tersamar: lima papan dek yang sama, searah dan sejajar; hanya celah 3 mm dan dua lubang jari
+for (const x of [10.1, 10.7]) box(M.black, x - 0.0015, x + 0.0015, -0.06, -0.0492, 6.57, 7.177);
+for (const x of [10.32, 10.46]) cyl(M.black, 0.011, 0.011, 0.002, x, -0.0495, 7.12);
 // Kanopi dapur menjorok 1,9 m, melewati teras kayu (1,45 m) sejauh 40 cm: rangka hitam, atap Alderon, talang di ujung depan
 const kanopiDapur = group(0, 0, 0, 0, up); // ikut tinggi lantai dapur
 { const KD = 1.9, k = group(0, 2.95, 6.55, 0, kanopiDapur), w = xIn(6.55 + KD) + 0.14, a = mat(0xdcdcd6, 0.6); k.rotation.x = 0.087;
@@ -1177,6 +1183,11 @@ const BOLA = new THREE.SphereGeometry(1, HP ? 10 : 18, HP ? 8 : 12), KERUCUT = n
     [BOLA, merah, letak(-0.13, 0.362, 0, 0.032, 0.02, 0.006)], [BOLA, merah, letak(-0.155, 0.292, 0, 0.01, 0.02, 0.012)], [BOLA, mata, letak(-0.145, 0.332, 0, 0.007, 0.007, 0.031)],
     [BATANG, kuning, letak(0, 0.05, 0.035, 0.007, 0.1, 0.007)], [BATANG, kuning, letak(0, 0.05, -0.035, 0.007, 0.1, 0.007)]], ayam, g);
 }
+{ const o = cyl(M.gutter, 0.08, 0.08, 0.75, 7.8, -0.45, 15.3, scene); o.rotation.x = Math.PI / 2; } // pipa 6 inci dari BK2, keluar di parit
+{ // bak kontrol BK2 di bawah kandang kelinci: tutup beton 55 x 55 cm, pegangan besi
+  const z = 9.8, x = xIn(z) - 0.543, g = group(x, LK(x, z), z, -ANG);
+  box(M.black, -0.283, 0.283, -0.03, 0.003, -0.283, 0.283, g); box(M.concrete, -0.275, 0.275, -0.03, 0.012, -0.275, 0.275, g);
+  for (const q of [-0.2, 0.2]) box(M.steel, q - 0.006, q + 0.006, 0.012, 0.02, -0.06, 0.06, g); }
 { // kandang kelinci kecil 100 x 50 cm di tembok kanan dekat dapur, sepertiganya kotak tidur tertutup
   const g = group(-0.18, TM + 0.07, 10.3, Math.PI / 2, slant), b = [], d = 0.003, yl = 0.55, yt = 1.05, f = -0.56, k = -0.06;
   for (const x of [0, 0.96]) for (const z of [f, k - 0.04]) box(M.oak, x, x + 0.04, 0, yt, z, z + 0.04, g);
@@ -1213,8 +1224,8 @@ ROOT = scene;
     // Kamar 3
     [up, 7.47, 1.2, -0.17, BL, 'S', 2], [up, 7.47, 0.3, -0.17, BL, 'K', 2], [up, 9.294, 0.95, -0.4, KR_, 'K', 3], [up, 9.294, 1.32, -1.72, KR_, 'K', 2], [up, 9.294, 1.32, -1.5, KR_, 'S', 1], [up, 6.8, 0.3, -2.67, DP, 'K', 2], [up, 8.1, 2.75, -2.67, DP, 'K', 1],
     // Dapur dan ruang makan
-    [up, 7.49, 1.2, 6.35, BL, 'S', 3], [up, 6.3, 1.2, 2.22, KN, 'S', 2], [up, 9.3, 0.3, 2.23, KR_, 'K', 1], [slant, -0.012, 1.15, 2.78, KR_, 'K', 3], [slant, -0.012, 1.15, 5.95, KR_, 'K', 3], [up, 8.3, 0.985, 6.338, BL, 'K', 3],
-    [up, 7.7, 1.47, 6.35, BL, 'K', 1], [slant, 0, 2.0, 4.4, KR_, 'K', 1], [up, 6.3, 0.3, 3.8, KN, 'K', 2], [up, 7.6, 0.3, 0.03, DP, 'K', 2],
+    [up, 6.3, 1.2, 5.15, KN, 'S', 3], [up, 6.3, 1.2, 2.22, KN, 'S', 2], [up, 9.3, 0.3, 2.23, KR_, 'K', 1], [slant, -0.012, 1.15, 2.78, KR_, 'K', 3], [slant, -0.012, 1.15, 5.95, KR_, 'K', 3], [up, 8.62, 0.985, 6.338, BL, 'K', 3],
+    [up, 7.63, 0.3, 6.35, BL, 'K', 1], [slant, 0, 2.0, 5.00, KR_, 'K', 1], [up, 6.3, 0.3, 3.8, KN, 'K', 2], [up, 7.6, 0.3, 0.03, DP, 'K', 2],
     // Kamar mandi, laundry
     [up, 9.515, 1.2, -2.28, KN, 'T', 1], [up, 9.5, 1.2, 0.2, KN, 'S', 3], [up, 10.85, 1.27, -0.9, DP, 'T', 2],
     // Luar: teras, carport, teras dapur, kandang
@@ -1307,12 +1318,12 @@ const ROOMS = {
   kamar2: { t: 'Kamar 2', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[5.95, 1.9, 2.5], [3.9, 1.0, 4.8]], n: ['Kasur 160 × 200 cm, dinding kepala hijau sage.', 'Lemari putih 1,50 m sampai plafon di dinding kiri, tiga pintu dengan cermin di pintu tengah; jarak ke kasur sekitar 68 cm.', 'Listrik: saklar di dekat pintu dan di samping kasur; stop kontak 2 di samping kasur, 2 × 2 di bawah, dan 1 di atas untuk AC.', 'Pintu 90 × 210 cm. Tidak ada jendela di denah, jadi perlu ventilasi lain, misalnya exhaust fan.'] },
   kamar3: { t: 'Kamar 3', s: '7,51 m² · 3,00 × 2,50 m · plafon 3,50 m', cam: [[6.5, 2.65, -0.72], [8.85, 1.95, -1.6]], n: ['Jendela aluminium hitam 70 × 210 cm, kaca polos: daun swing 140 cm di atas, kaca mati 70 cm di bawah, teralis besi 8 kotak di daun atas.', 'Ukuran dalam 2,50 × 3,00 m; dinding belakang rata dengan kamar mandi.', 'Kasur 120 × 200 cm di sudut, dinding aksen biru keabuan.', 'Meja belajar 1,20 m dengan rak buku, sesuai denah.', 'Listrik: saklar di dekat pintu dan di kepala kasur; stop kontak 3 di meja belajar, 2 di kepala kasur, 2 × 2 di bawah, dan 1 di atas untuk AC.', 'Pintu 90 × 210 cm.'] },
   jendela3: { t: 'Jendela Kamar 3', s: 'Aluminium hitam, 70 × 210 cm', cam: [[8.55, 2.3, -0.75], [6.3, 2.12, -2.1]], n: ['Atas: daun swing 70 × 140 cm, membuka ke taman belakang.', 'Bawah: kaca mati 70 × 70 cm, polos tanpa teralis.', 'Kaca polos; aksen kotak-kotak hanya dari teralis besi hitam 8 kotak di sisi dalam daun atas. Daun tetap bisa dibuka ke luar.', 'Tepi bawah jendela 40 cm dari lantai; bagian yang bisa dibuka mulai 110 cm.'] },
-  dapur: { t: 'Dapur', s: 'sekitar 25 m² · plafon 3,50 m', cam: [[7.05, 2.65, 1.5], [8.6, 2.05, 4.75]], n: ['Lantai granit Pasadena Calla Grey 60 × 60 cm, permukaan mengilap (polished).', 'Meja dapur setinggi 80 cm, kedalaman 60 cm; bak cuci 80 × 50 cm.', 'Kabinet bawah L hijau sage mengikuti dinding miring, daun meja batu terang, tanpa kabinet atas.', 'Jendela menghadap taman digeser terbuka 1,8 m di atas meja bar luar.', 'Kompor Rinnai RI-712GA putih, 2 tungku, di meja khusus 90 × 60 cm setinggi 60 cm; permukaan kompor jadi rata dengan meja dapur 80 cm. Cerobong hitam di atasnya, dinding keramik kitkat.', 'Meja makan 1,60 m untuk empat orang di tengah.', 'Pintu ke taman 90 × 210 cm.', 'Listrik: stop kontak 3 di tiap sudut meja dapur (belakang, depan, dan dekat bar), 1 rendah khusus kulkas, 1 untuk dispenser, 1 untuk cerobong, dan 2 × 2 di dinding bawah. Saklar di pintu taman dan di ujung tangga lorong.'] },
-  dapur2: { t: 'Ruang makan', s: 'Dapur, pandangan ke taman kecil', cam: [[6.55, 2.65, 6.1], [9.2, 2.05, 1.5]], n: ['Bukaan 1,70 m menghubungkan ruang makan dengan taman kecil.', 'Dua lampu gantung hitam di atas meja, tinggi 2,15 m dari lantai.'] },
+  dapur: { t: 'Dapur', s: 'sekitar 25 m² · plafon 3,50 m', cam: [[7.05, 2.65, 1.5], [8.6, 2.05, 4.75]], n: ['Lantai granit Pasadena Calla Grey 60 × 60 cm, permukaan mengilap (polished).', 'Meja dapur setinggi 80 cm, kedalaman 60 cm; bak cuci 80 × 50 cm.', 'Kabinet bawah L hijau sage mengikuti dinding miring, daun meja batu terang, tanpa kabinet atas.', 'Jendela menghadap taman digeser terbuka 1,8 m di atas meja bar luar.', 'Kompor Rinnai RI-712GA putih, 2 tungku, di meja khusus 90 × 60 cm setinggi 60 cm; permukaan kompor jadi rata dengan meja dapur 80 cm. Cerobong hitam di atasnya, dinding keramik kitkat.', 'Kulkas di samping pintu ke taman; dispenser di ujung meja dapur.', 'Freezer box RSA CF-110, 100 liter (54,6 × 47,9 × 85,4 cm) di dekat bukaan taman kecil.', 'Meja makan 1,60 m untuk empat orang di tengah.', 'Pintu ke taman 90 × 210 cm.', 'Listrik: stop kontak 3 di tiap sudut meja dapur (belakang, depan, dan dekat bar), 1 rendah khusus kulkas, 1 rendah khusus freezer, 1 untuk cerobong, dan 2 × 2 di dinding bawah. Saklar di dinding kiri dekat pintu taman dan di ujung tangga lorong.'] },
+  dapur2: { t: 'Ruang makan', s: 'Dapur, pandangan ke taman kecil', cam: [[6.5, 2.65, 5.45], [9.2, 2.05, 1.5]], n: ['Bukaan 1,70 m menghubungkan ruang makan dengan taman kecil.', 'Dua lampu gantung hitam di atas meja, tinggi 2,15 m dari lantai.'] },
   mandi: { t: 'Kamar mandi', s: '3,21 m² · 2,11 × 1,58 m · plafon 3,00 m', cam: [[9.62, 2.3, -1.2], [10.9, 2.25, -2.3]], n: ['Granit abu-abu 60 × 60 cm di lantai dan semua dinding, penuh sampai plafon.', 'Pintu UPVC putih 70 × 200 cm.', 'Kabinet wastafel gantung dan cermin berlampu.', 'Listrik: 1 stop kontak bertutup di samping wastafel, jauh dari shower. Saklarnya di luar, di sebelah bukaan laundry.', 'Boven 100 × 40 cm berkaca buram, tepi bawah 2,00 m dari lantai.', 'Shower di bawah boven dengan sekat kaca 80 cm; lantainya 5 cm lebih rendah daripada lantai toilet.', 'Floor drain kotak 10 × 10 cm di pojok shower.', 'Granit lantai memakai permukaan kasar (matt) supaya tidak licin.'] },
   shower: { t: 'Lantai shower', s: 'Kamar mandi, area basah', cam: [[10.35, 2.75, -1.3], [11.2, 1.2, -2.2]], n: ['Lantai shower 5 cm lebih rendah daripada lantai toilet supaya air tidak meluber.', 'Floor drain kotak 10 × 10 cm di pojok belakang.', 'Lantai dibuat miring tipis sekitar 1–2% ke arah floor drain.'] },
   kecil: { t: 'Laundry & taman kecil', s: 'Laundry 1,43 m² · lantai 1,48 m² · taman 1,94 m²', cam: [[9.8, 2.65, 2.0], [10.35, 2.0, -0.9]], n: ['Mesin cuci di atas tatakan setinggi 10 cm, di bawah rak oak.', 'Dek kayu rata dengan lantai laundry dan lantai depan kamar mandi, tanpa undakan.', 'Area kerikil kecil turun 10 cm; bak bunga di tembok hanya setinggi 10 cm, bibirnya rata dengan dek.', 'Dinding aksen kotak-kotak sekitar 56 × 58 cm dengan tali air 1,5 cm hanya di sepanjang bak bunga; dinding dekat mesin cuci polos.', 'Di atas mesin cuci: dak cor. Kanopi hanya di atas taman kecil, 2,2 m sepanjang bak bunga: setengah Alderon tetap, setengah kaca yang bergeser ke atas, masuk ke bawah Alderon.', 'Kaca dibuka dengan katrol: engkol di tembok sebelah mesin cuci, 1,3 m dari lantai.', 'Listrik: 2 stop kontak bertutup di atas mesin cuci; saklar 3 tombol untuk laundry, kamar mandi, dan exhaust di sebelah bukaan dapur.'] },
-  taman: { t: 'Taman', s: '29,6 m² · area trapesium di depan dapur', cam: [[7.05, 2.25, 13.3], [9.0, 1.75, 9.6]], n: ['Taman 50 cm lebih rendah daripada lantai dapur; dari teras kayu turun dua anak tangga.', 'Meja bar 1,84 m dengan tiga kursi menghadap ke dapur, di bawah kanopi Alderon yang menjorok 1,9 m, 40 cm melewati tepi teras kayu supaya hujan tidak masuk.', 'Dari carport ke taman hanya naik 25 cm, dengan satu pijakan.', 'Pintu ke carport: pintu baja abu arang 90 × 210 cm, tahan hujan dan panas.', 'Listrik luar bertutup tahan air: 2 di teras dapur dan 2 di tembok dekat kandang.', 'Di bawah teras kayu: sumur bor di depan pintu dapur dan pompa air di pojok dekat pot, masing-masing dengan tutup yang bisa dibuka.', 'Jalur pijakan dari pintu samping ke dapur.', 'Kanopi Alderon rangka hitam selebar 2 m di sisi tembok; jalan setapak tetap terbuka. Dari teras dapur langsung turun lewat anak tangga ke bawah kanopi.', 'Kandang ayam petelur kecil 180 × 50 cm untuk 5 ekor, satu ekor per sekat, di dinding serong, dengan tempat pakan, pipa minum, baki telur, dan baki kotoran.', 'Kandang kelinci kecil 100 × 50 cm dengan kotak tidur, di tembok kanan dekat dapur.', 'Lantai semen ekspos, 10 cm di atas rumput di dekat teras dan turun sampai sekitar 5 cm di ujung saluran, supaya air mengalir sendiri.', 'Drainase kotoran: saluran 15 cm bertutup kisi baja di sepanjang tembok, masuk bak saring 40 × 40 cm, lalu pipa tanam ke parit depan.', 'Air kanopi masuk talang lalu pipa tanam ke parit depan.'] },
+  taman: { t: 'Taman', s: '29,6 m² · area trapesium di depan dapur', cam: [[7.05, 2.25, 13.3], [9.0, 1.75, 9.6]], n: ['Taman 50 cm lebih rendah daripada lantai dapur; dari teras kayu turun dua anak tangga.', 'Meja bar 1,84 m dengan tiga kursi menghadap ke dapur, di bawah kanopi Alderon yang menjorok 1,9 m, 40 cm melewati tepi teras kayu supaya hujan tidak masuk.', 'Dari carport ke taman hanya naik 25 cm, dengan satu pijakan.', 'Pintu ke carport: pintu baja abu arang 90 × 210 cm, tahan hujan dan panas.', 'Listrik luar bertutup tahan air: 2 di teras dapur dan 2 di tembok dekat kandang.', 'Di bawah teras kayu: sumur bor di depan pintu dapur dan pompa air di pojok dekat tembok. Tutup pompa memakai papan dek yang sama supaya tersamar.', 'Bak kontrol di bawah kandang kelinci: pertemuan air cuci piring, air kamar mandi, dan air hujan dari dak dan genteng; dari sini satu pipa 6 inci ke parit.', 'Jalur pijakan dari pintu samping ke dapur.', 'Kanopi Alderon rangka hitam selebar 2 m di sisi tembok; jalan setapak tetap terbuka. Dari teras dapur langsung turun lewat anak tangga ke bawah kanopi.', 'Kandang ayam petelur kecil 180 × 50 cm untuk 5 ekor, satu ekor per sekat, di dinding serong, dengan tempat pakan, pipa minum, baki telur, dan baki kotoran.', 'Kandang kelinci kecil 100 × 50 cm dengan kotak tidur, di tembok kanan dekat dapur.', 'Lantai semen ekspos, 10 cm di atas rumput di dekat teras dan turun sampai sekitar 5 cm di ujung saluran, supaya air mengalir sendiri.', 'Drainase kotoran: saluran 15 cm bertutup kisi baja di sepanjang tembok, masuk bak saring 40 × 40 cm, lalu pipa tanam ke parit depan.', 'Air kanopi masuk talang lalu pipa tanam ke parit depan.'] },
 };
 const outside = () => current === 'denah3d' || !!ROOMS[current].luar;
 let zoom = 1, walked = false;
