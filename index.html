@@ -465,10 +465,10 @@ const roofY = (x, z) => EAVE + Math.min(x, (xR(z) - x) * COS) * Math.tan(PITCH);
 const ridgeX = z => xR(z) * COS / (1 + COS), ridgeY = z => EAVE + ridgeX(z) * Math.tan(PITCH);
 const mat = (color, roughness = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
 const M = {
-  wall: mat(0xf1eee7), concrete: mat(0xa9aaa7), tile: mat(0xffffff, 0.75), cap: mat(0x363c41, 0.7),
+  wall: mat(0xf1eee7), concrete: mat(0xa9aaa7), tile: mat(0xffffff, 0.75), cap: mat(0x50362a, 0.85),
   steel: mat(0x17191b, 0.45, { metalness: 0.6 }), gutter: mat(0x70777c, 0.4, { metalness: 0.7 }),
   floor: mat(0xd8d0c2, 0.6), wood: mat(0x8a5f3c, 0.7), grass: mat(0x6f8a4e, 1), pave: mat(0xb9b5ab, 0.95),
-  white: mat(0xffffff, 0.35), tank: mat(0xd9822b, 0.45), leaf: mat(0x3f7a3a, 0.9), rope: mat(0xe6dcc0, 1),
+  white: mat(0xffffff, 0.35), tank: mat(0x222325, 0.5), leaf: mat(0x3f7a3a, 0.9), rope: mat(0xe6dcc0, 1),
   glass: mat(0x31434d, 0.1, { metalness: 0.3 }),
   poly: new THREE.MeshPhysicalMaterial({ color: 0x9fc4d2, roughness: 0.08, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false, clearcoat: 1 }),
 };
@@ -514,14 +514,22 @@ renderer.localClippingEnabled = true;
 const plane = (x, z, c) => new THREE.Plane(new THREE.Vector3(x, 0, z), c).normalize().translate(AT);
 const r1 = ridgeX(0) - ridgeX(1), onRight = plane(1, r1, -ridgeX(0)), onLeft = plane(-1, -r1, ridgeX(0));
 const from = z => plane(0, 1, -z), to = z => plane(0, -1, z);
+// Genteng tanah liat cokelat: badan rata dengan satu gelombang di sisi, terpasang 20 x 20 cm (25 buah per m2)
+function gentengTanah(p, w) {
+  const s = new THREE.Shape(), h = w / 2, r = 0.032, m = h - r - 0.004;
+  s.moveTo(-h, 0.006); s.lineTo(m - r, 0.006);
+  for (let i = 1; i < 6; i++) { const a = Math.PI * (1 - i / 6); s.lineTo(m + r * Math.cos(a), 0.006 + 0.03 * Math.sin(a)); }
+  s.lineTo(m + r, 0.006); s.lineTo(h, 0.006); s.lineTo(h, -0.012); s.lineTo(-h, -0.012);
+  return new THREE.ExtrudeGeometry(s, { depth: p, bevelEnabled: false }).translate(0, 0, -p / 2).rotateY(Math.PI / 2);
+}
 function tiles(side, ov, planes) {
   const cutMat = m => Object.assign(m.clone(), { clippingPlanes: planes, clipShadows: true, side: THREE.DoubleSide });
   const g = new THREE.Group(); // x lokal = keluar dari dinding, z lokal = sepanjang dinding
   if (side > 0) { g.position.x = xR(0); g.rotation.y = -Math.atan(SLOPE); }
   roof.add(g); tileGroups.push(g);
-  const cw = 0.24, course = 0.3, cos = Math.cos(PITCH), z0 = -0.8, z1 = L + 0.9;
+  const cw = 0.2, course = 0.2, cos = Math.cos(PITCH), z0 = -0.8, z1 = L + 0.9;
   const len = (ov + ridgeX(-0.3) + 0.1) / cos, rows = Math.ceil(len / course), n = Math.round((z1 - z0) / cw), w = (z1 - z0) / n;
-  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(course + 0.05, 0.028, w - 0.008), cutMat(M.tile), rows * n);
+  const im = new THREE.InstancedMesh(gentengTanah(course + 0.05, w - 0.004), cutMat(M.tile), rows * n);
   const d = new THREE.Object3D(), c = new THREE.Color();
   let i = 0;
   for (let r = 0; r < rows; r++) for (let k = 0; k < n; k++) {
@@ -530,7 +538,7 @@ function tiles(side, ov, planes) {
     d.rotation.set(0, 0, -side * (PITCH - 0.06));
     d.updateMatrix();
     im.setMatrixAt(i, d.matrix);
-    im.setColorAt(i++, c.set(0x596168).multiplyScalar(0.9 + Math.random() * 0.25));
+    im.setColorAt(i++, c.set(0x664636).multiplyScalar(0.85 + Math.random() * 0.3));
   }
   im.castShadow = im.receiveShadow = true;
   g.add(im);
@@ -612,10 +620,10 @@ prism(M.concrete, [[STRIP, T], [xIn(T), T], [xIn(KM2), KM2], [STRIP, KM2]], EAVE
   for (const q of [[xo, y - 0.01, z], [xt, tyB + 0.12, zt]]) add(new THREE.SphereGeometry(0.044, 16, 12), M.gutter, ...q, roof); }
 const tx = 4.5, tz = (T + KMZ) / 2;
 box(M.concrete, tx - 0.55, tx + 0.55, EAVE, 3.16 + UP06, tz - 0.55, tz + 0.55, roof);
-cyl(M.tank, 0.5, 0.5, 1.15, tx, 3.735 + UP06, tz, roof);
-for (let i = 0; i < 5; i++) add(new THREE.TorusGeometry(0.5, 0.025, 10, 48), M.tank, tx, 3.31 + UP06 + i * 0.21, tz, roof).rotation.x = Math.PI / 2;
-cyl(M.tank, 0.2, 0.5, 0.17, tx, 4.395 + UP06, tz, roof);
-cyl(M.steel, 0.2, 0.2, 0.06, tx, 4.51 + UP06, tz, roof);
+// Toren Penguin TB 70 hitam, 650 liter: diameter 88, tinggi 135,5, tutup 40 cm (katalog Penguin)
+{ const y = 3.16 + UP06; cyl(M.tank, 0.44, 0.44, 1.05, tx, y + 0.525, tz, roof); cyl(M.tank, 0.22, 0.44, 0.15, tx, y + 1.125, tz, roof); cyl(M.tank, 0.18, 0.18, 0.05, tx, y + 1.225, tz, roof);
+  cyl(M.tank, 0.2, 0.2, 0.06, tx, y + 1.28, tz, roof); cyl(M.tank, 0.1, 0.18, 0.045, tx, y + 1.3325, tz, roof);
+  for (const a of [0.8, 2.37, 3.94, 5.51]) add(new THREE.BoxGeometry(0.16, 0.13, 0.16), M.tank, tx + 0.33 * Math.cos(a), y + 1.095, tz + 0.33 * Math.sin(a), roof).rotation.y = -a; }
 cyl(M.white, 0.02, 0.02, 0.5, tx - 0.6, 3.31 + UP06, tz + 0.3, roof);
 // Pompa pendorong di dak dekat tandon: tandon -> pompa -> turun ke semua kran
 { const px = tx + 0.62, pz = tz + 0.66, y = EAVE + 0.06; box(M.concrete, px - 0.17, px + 0.17, EAVE, y, pz - 0.12, pz + 0.12, roof);
@@ -696,14 +704,14 @@ function setOpen(v) {
   w(X0, X0 + 0.2, Z0, Z1); w(X0, mid, Z0, Z0 + 0.2); w(mid, XE, Z0, Z0 + 0.2); w(X0, mid, Z1 - 0.2, Z1); w(mid, XE, Z1 - 0.2, Z1); w(3.05 - AT.x, XE, Z1 - 0.02, Z2);
   prism(M.wall, [[XE, Z2 - 0.2], [0.2, Z2 - 0.2], [0.2, Z2], [XE, Z2]], W0, 3.56, lr);
   prism(M.wall, [[0, L], [0.2, L], [0.2, Z2], [0, Z2]], W0, 3.74, lr);
-  const za = Z0 - 0.3, zb = Z2 + 0.3, course = 0.3, n = Math.round((zb - za) / 0.24), tw = (zb - za) / n, d = new THREE.Object3D(), c = new THREE.Color();
+  const za = Z0 - 0.3, zb = Z2 + 0.3, course = 0.2, n = Math.round((zb - za) / 0.2), tw = (zb - za) / n, d = new THREE.Object3D(), c = new THREE.Color();
   for (const side of [-1, 1]) {
-    const run = mid - X0 + (side < 0 ? OV : 0), rows = Math.floor((run - 0.04) / cs / course), im = new THREE.InstancedMesh(new THREE.BoxGeometry(course + 0.05, 0.028, tw - 0.008), M.tile, rows * n);
+    const run = mid - X0 + (side < 0 ? OV : 0), rows = Math.floor((run - 0.04) / cs / course), im = new THREE.InstancedMesh(gentengTanah(course + 0.05, tw - 0.004), M.tile, rows * n);
     let i = 0;
     for (let k = 0; k < rows; k++) for (let j = 0; j < n; j++) {
       const q = run - (k + 0.5) * course * cs;
       d.position.set(mid + side * q, y(mid) - q * t + 0.035, za + (j + 0.5) * tw); d.rotation.set(0, 0, -side * (PITCH - 0.06)); d.updateMatrix();
-      im.setMatrixAt(i, d.matrix); im.setColorAt(i++, c.set(0x596168).multiplyScalar(0.9 + Math.random() * 0.25));
+      im.setMatrixAt(i, d.matrix); im.setColorAt(i++, c.set(0x664636).multiplyScalar(0.85 + Math.random() * 0.3));
     }
     im.castShadow = im.receiveShadow = true; lr.add(im);
     add(new THREE.BoxGeometry(run / cs, 0.03, zb - za), M.cap, mid + side * run / 2, y(mid) - run / 2 * t - 0.01, (za + zb) / 2, lr).rotation.z = -side * PITCH;
