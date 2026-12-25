@@ -325,8 +325,8 @@ flat(M.granitLt, [[9.4, -2.87], [SX, -2.87], [SX, -1.1], [xR(-1.1), -1.1], [xR(-
 flat(M.granitLt, [[SX, -2.87], [xR(-2.87), -2.87], [xR(-1.1), -1.1], [SX, -1.1]], -0.15, -0.05);
 box(M.granit, SX, 11.7, -0.06, 0.001, -2.86, -2.655); box(M.granit, -0.012, 0.15, -0.06, 0.001, -2.68, -1.1, slant);
 flat(M.granitLt, [[9.4, -1], [xR(-1), -1], [xR(-0.06), -0.06], [9.4, -0.06]], -0.1, 0);
-// Taman kecil: dek kayu rata dengan lantai laundry, area kerikil turun 10 cm
-const KR = -0.1; flat(M.gravel, [[10.26, -0.06], [xIn(-0.06), -0.06], [xIn(2.17), 2.17], [10.26, 2.17]], KR - 0.08, KR);
+// Taman kecil: dek kayu rata dengan lantai laundry, lantai semen ekspos turun 2 cm
+const KR = -0.02;
 for (let x = 9.4; x < 10.2; x += 0.123) box(M.deck, x, Math.min(x + 0.115, 10.26), -0.05, 0, -0.06, 2.2);
 box(M.deck, 10.253, 10.275, KR, 0, -0.06, 2.17); box(M.stone, 10.26, xIn(-0.06), KR, 0, -0.062, -0.045);
 
@@ -1116,19 +1116,28 @@ flat(M.granitLt, [[10.6, -0.9], [xIn(-0.9), -0.9], [xIn(-0.18), -0.18], [10.6, -
   const c = document.createElement('canvas'); c.width = 256; c.height = 96; const k = c.getContext('2d'); k.fillStyle = '#1b5fae'; k.font = '700 84px Arial, sans-serif'; k.textAlign = 'center'; k.fillText('beko', 128, 72);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; put(new THREE.PlaneGeometry(0.085, 0.032), new THREE.MeshBasicMaterial({ map: t, transparent: true }), -0.2, 0.775, 0.0068, g).castShadow = false; }
 for (const x of [10.1, 11.0]) cyl(M.lamp, 0.05, 0.05, 0.008, x, 3.432, -0.45); // lampu plafon laundry
-// Dinding aksen kotak-kotak dengan alur tali air 1,5 cm, hanya sepanjang bak bunga; dinding di area laundry polos
+// Dinding aksen kotak-kotak dengan alur tali air 1,5 cm, hanya sepanjang area jemur; dinding di area laundry polos
 { const plester = mat(0xd3cabb, 0.95), alur = mat(0x9d9384, 1), z0 = -0.05, z1 = 2.17, nz = 4, ny = 6, dz = (z1 - z0) / nz, dy = H / ny, a = 0.0075;
   box(alur, -0.004, 0, 0, H, z0, z1, slant);
   for (let i = 0; i < nz; i++) for (let j = 0; j < ny; j++) box(plester, -0.018, -0.004, j * dy + a, (j + 1) * dy - a, z0 + i * dz + a, z0 + (i + 1) * dz - a, slant); }
-// Bak bunga rendah: 10 cm di atas kerikil, bibirnya rata dengan dek
+// Kaki tembok sampai lantai semen
 box(M.wall, -0.018, 0, KR - 0.05, 0, -0.06, 2.17, slant); box(M.wall, 10.275, xIn(2.16), KR - 0.05, 0.002, 2.158, 2.172);
-for (const [a, b, c, d] of [[-0.32, -0.28, 0, 2.15], [-0.32, -0.018, 0, 0.04], [-0.32, -0.018, 2.11, 2.15]]) box(M.concrete, a, b, KR - 0.05, 0, c, d, slant);
-box(M.soil, -0.29, -0.018, KR - 0.05, -0.02, 0.03, 2.12, slant);
-{ // kerikil kecil 1,5-4 cm
-  let q = 7; const u = () => (q = (q * 16807) % 2147483647) / 2147483647, n = HP ? 500 : 1100, im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat(0xffffff, 0.9), n), d = new THREE.Object3D(), c = new THREE.Color();
-  for (let i = 0; i < n; i++) { const z = -0.03 + u() * 2.17, a = 10.3, b = xIn(z) - (z > -0.02 ? 0.35 : 0.03), k = 0.008 + u() * 0.012;
-    d.position.set(a + u() * (b - a), KR + k * 0.25, z); d.rotation.set(0, u() * 6, 0); d.scale.set(k * 1.25, k * 0.65, k); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.setHSL(0.09, 0.05 + u() * 0.1, 0.45 + u() * 0.4)); }
-  im.receiveShadow = true; ROOT.add(im); }
+// Lantai semen ekspos, 2 cm di bawah dek, miring tipis ke floor drain; tutup bak kontrol BK1
+M.ekspos = M.acian.clone(); M.ekspos.color.multiplyScalar(0.86);
+flat(M.ekspos, [[10.275, -0.045], [xIn(-0.045), -0.045], [xIn(2.16), 2.16], [10.275, 2.16]], KR - 0.08, KR);
+box(M.black, 10.317, 10.883, KR, KR + 0.002, 1.217, 1.783); box(M.concrete, 10.325, 10.875, KR, KR + 0.004, 1.225, 1.775); for (const x of [10.42, 10.78]) box(M.steel, x - 0.006, x + 0.006, KR + 0.004, KR + 0.01, 1.45, 1.55);
+box(M.steel, 10.4, 10.5, KR, KR + 0.004, 0.3, 0.4); for (let i = 0; i < 4; i++) box(M.black, 10.413 + i * 0.021, 10.423 + i * 0.021, KR + 0.004, KR + 0.005, 0.315, 0.385);
+{ // jemuran baju lipat berdiri: panjang 200, lebar 56, tinggi 105 cm; sejajar tembok, 45 cm dari muka mesin cuci
+  const g = group(-0.36, KR, 0, 0, slant), z0 = 0.14, z1 = 2.14, h = 1.05, w = 0.27, putih = mat(0xf1f1ee, 0.4), abu = mat(0x8d9396, 0.6);
+  const btg = (m, r, A, B) => { const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), o = cyl(m, r, r, a.distanceTo(b), ...a.clone().add(b).multiplyScalar(0.5).toArray(), g, 14); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize()); };
+  for (const [z, d] of [[z0 + 0.03, 0.012], [z1 - 0.03, -0.012]]) { btg(putih, 0.011, [-w, 0.02, z], [w, h, z]); btg(putih, 0.011, [w, 0.02, z + d * 2], [-w, h, z + d * 2]); // kaki silang
+    btg(putih, 0.009, [-w, h, z], [w, h, z]); cyl(M.steel, 0.012, 0.012, 0.05, 0, h / 2 + 0.01, z + d, g).rotation.x = Math.PI / 2;
+    for (const x of [-w, w]) soft(abu, x - 0.018, x + 0.018, 0, 0.035, z - 0.02, z + 0.02, g, 0.008); }
+  for (const x of [-w, w]) { btg(putih, 0.011, [x, h, z0], [x, h, z1]); btg(putih, 0.009, [x * 0.8, 0.125, z0 + 0.03], [x * 0.8, 0.125, z1 - 0.03]); }
+  for (let i = 1; i < 7; i++) btg(M.steel, 0.005, [-w + i * w * 2 / 7, h, z0 + 0.03], [-w + i * w * 2 / 7, h, z1 - 0.03]); // enam kawat jemur
+  for (const [i, z, p, t, m] of [[1, 0.3, 0.5, 0.5, M.linen], [3, 0.95, 0.42, 0.42, M.greenF], [5, 1.5, 0.48, 0.55, M.white], [5, 0.36, 0.36, 0.38, M.clay]]) { const x = -w + i * w * 2 / 7; // handuk dan baju
+    soft(m, x - 0.016, x - 0.007, h - t, h + 0.008, z, z + p, g, 0.004); soft(m, x + 0.007, x + 0.016, h - t * 0.82, h + 0.008, z, z + p, g, 0.004); soft(m, x - 0.016, x + 0.016, h + 0.004, h + 0.012, z, z + p, g, 0.004); }
+}
 
 // ---------- Taman depan (ruang trapesium 29,6 m2) ----------
 const gx = z => z < 12.15 ? xIn(z) : 6.3 + (15.1 - z) / 2.95 * (xIn(12.15) - 6.3);
@@ -1161,7 +1170,6 @@ flat(M.grass, [[6.3, 6.55], [xIn(6.55), 6.55], [xIn(12.15), 12.15], [6.3, 15.1]]
 for (let i = 1; i < 5; i++) soft(M.pave, 6.55, 7.35, -0.05, 0.0, 8.2 + i * 0.62, 8.72 + i * 0.62, ROOT, 0.02);
 flat(M.gravel, [[7.55, 13.3], [7.55, 15.1 - 1.25 / (gx(12.15) - 6.3) * 2.95], [6.3, 15.1], [6.3, 14.2]], -0.03, -0.01);
 for (const [x, z, h] of [[6.62, 14.3, 0.9], [7.15, 13.95, 0.7]]) plant(x, z, h, 16, -0.02, 0, ROOT, M.leaf2);
-M.ekspos = M.acian.clone(); M.ekspos.color.multiplyScalar(0.86);
 // Kanopi taman 2 m di sisi tembok kanan (jalan setapak tetap terbuka), lantai beton, tempat bersantai dan parkir motor
 const KX = 8.5, KZ = 15.1 - (KX - 6.3) / (xIn(12.15) - 6.3) * 2.95; // tepi kiri kanopi, ujungnya di dinding serong
 // lantai semen ekspos 10 cm di atas rumput dekat teras, turun sampai 5 cm di saluran sudut depan
@@ -1385,7 +1393,7 @@ const ROOMS = {
   dapur2: { t: 'Dapur 2', s: 'Pandangan ke taman kecil', cam: [[6.5, 2.65, 5.45], [9.2, 2.05, 1.5]], n: ['Bukaan 1,70 m menghubungkan dapur dengan taman kecil.', 'Lubang kotak 100 × 130 cm tanpa kaca di atas meja dekat freezer, menghadap taman kecil.', 'Dua lampu gantung Japandi Ø 30 cm: lampion putih polos dengan tutup kayu oak, sisi bawahnya 2,30 m dari lantai.'] },
   mandi: { t: 'Kamar mandi', s: '3,21 m² · 2,11 × 1,58 m · plafon 3,00 m', cam: [[9.62, 2.4, -1.14], [10.5, 1.75, -2.4]], n: ['Granit abu-abu 60 × 60 cm di lantai dan semua dinding, penuh sampai plafon.', 'Pintu UPVC putih 70 × 200 cm.', 'Kloset Sandimas 388 one piece putih: kedalaman 75, lebar 42, tinggi 74 cm.', 'Kabinet wastafel gantung 50 × 47 cm dan cermin bulat berlampu 48 cm.', 'Listrik: 1 stop kontak bertutup di samping wastafel, jauh dari shower. Saklarnya di luar, di sebelah bukaan laundry.', 'Satu lampu plafon besar Ø 40 cm di tengah, tipe tahan uap air.', 'Boven 100 × 40 cm berkaca buram, tepi bawah 2,00 m dari lantai.', 'Shower Onda R-SUS Grey 3 in 1: kepala Ø 22 cm, shower tangan, kran bawah, dan rak sabun; lubang mixer 100 cm dari lantai shower.', 'Area shower lebar bersih 80 cm di depan dan 87 cm di belakang, di bawah boven, dengan sekat kaca; lantainya 5 cm lebih rendah daripada lantai toilet.', 'Floor drain kotak 10 × 10 cm di pojok shower.', 'Granit lantai memakai permukaan kasar (matt) supaya tidak licin.'] },
   shower: { t: 'Lantai shower', s: 'Kamar mandi, area basah', cam: [[10.35, 2.75, -1.3], [11.2, 1.2, -2.2]], n: ['Lantai shower 5 cm lebih rendah daripada lantai toilet supaya air tidak meluber.', 'Floor drain kotak 10 × 10 cm di pojok belakang.', 'Lantai dibuat miring tipis sekitar 1–2% ke arah floor drain.'] },
-  kecil: { t: 'Laundry & taman kecil', s: 'Laundry 1,43 m² · lantai 1,48 m² · taman 1,94 m²', cam: [[9.8, 2.65, 2.0], [10.35, 2.0, -0.9]], n: ['Mesin cuci Beko front loading 7 kg putih (60 × 84 × 55 cm) di atas tatakan setinggi 10 cm; tembok di atasnya polos tanpa papan dan rak.', 'Dek kayu rata dengan lantai laundry dan lantai depan kamar mandi, tanpa undakan.', 'Area kerikil kecil turun 10 cm; bak bunga di tembok hanya setinggi 10 cm, bibirnya rata dengan dek.', 'Dinding aksen kotak-kotak sekitar 56 × 58 cm dengan tali air 1,5 cm hanya di sepanjang bak bunga; dinding dekat mesin cuci polos.', 'Di atas mesin cuci: dak cor. Kanopi hanya di atas taman kecil, 2,2 m sepanjang bak bunga: setengah Alderon tetap, setengah kaca yang bergeser ke atas, masuk ke bawah Alderon.', 'Kaca dibuka dengan katrol: engkol di tembok sebelah mesin cuci, 1,3 m dari lantai.', 'Listrik: 2 stop kontak bertutup di atas mesin cuci; saklar 3 tombol untuk laundry, kamar mandi, dan exhaust di sebelah bukaan dapur.'] },
+  kecil: { t: 'Laundry & taman kecil', s: 'Laundry 1,43 m² · lantai 1,48 m² · area jemur 2,4 m²', cam: [[9.62, 2.6, 2.02], [10.6, 1.75, -0.2]], n: ['Mesin cuci Beko front loading 7 kg putih (60 × 84 × 55 cm) di atas tatakan setinggi 10 cm; tembok di atasnya polos tanpa papan dan rak.', 'Dek kayu rata dengan lantai laundry dan lantai depan kamar mandi, tanpa undakan.', 'Taman kecil kini berlantai semen ekspos, 2 cm di bawah dek, miring tipis ke floor drain; tanpa tanaman, kerikil, dan bak bunga.', 'Jemuran baju lipat berdiri 200 × 56 × 105 cm sejajar tembok, 45 cm dari muka mesin cuci; bisa dilipat saat tidak dipakai.', 'Dinding aksen kotak-kotak sekitar 56 × 58 cm dengan tali air 1,5 cm hanya di sepanjang area jemur; dinding dekat mesin cuci polos.', 'Di atas mesin cuci: dak cor. Kanopi hanya di atas taman kecil, 2,2 m sepanjang area jemur: setengah Alderon tetap, setengah kaca yang bergeser ke atas, masuk ke bawah Alderon.', 'Kaca dibuka dengan katrol: engkol di tembok sebelah mesin cuci, 1,3 m dari lantai.', 'Listrik: 2 stop kontak bertutup di atas mesin cuci; saklar 3 tombol untuk laundry, kamar mandi, dan exhaust di sebelah bukaan dapur.'] },
   taman: { t: 'Taman', s: '29,6 m² · area trapesium di depan dapur', cam: [[7.95, 2.3, 12.75], [9.2, 1.35, 9.7]], n: ['Taman 50 cm lebih rendah daripada lantai dapur; dari teras kayu turun dua anak tangga.', 'Teras kayu kosong dan lapang, di bawah kanopi Alderon yang menjorok 1,9 m, 40 cm melewati tepi teras kayu supaya hujan tidak masuk.', 'Dari carport ke taman naik 25 cm lewat ramp semen sepanjang 1 m, supaya motor bisa masuk.', 'Pintu ke carport: pintu baja abu arang 90 × 210 cm, tahan hujan dan panas.', 'Tembok teras dapur polos, tanpa aksen kayu.', 'Listrik luar bertutup tahan air: 2 di tembok dekat bangku santai.', 'Di bawah teras kayu: sumur bor di depan pintu dapur dan pompa air di pojok dekat tembok. Tutup pompa memakai papan dek yang sama supaya tersamar.', 'Bak kontrol di bawah bangku santai (bangkunya bisa digeser): pertemuan air cuci piring, air kamar mandi, dan air hujan dari dak dan genteng; dari sini satu pipa 6 inci ke parit.', 'Jalur pijakan dari pintu samping ke dapur.', 'Kanopi Alderon rangka hitam selebar 2 m di sisi tembok; jalan setapak tetap terbuka. Dari teras dapur langsung turun lewat anak tangga ke bawah kanopi.', 'Tempat bersantai di bawah kanopi: bangku jati 200 × 80 cm berbantal, meja bundar Ø 54 cm, dan satu kursi.', 'Parkir satu sepeda motor di ujung kanopi, sejajar dinding serong; jalur semen 90 cm dari pintu carport.', 'Lantai semen ekspos, 10 cm di atas rumput di dekat teras dan turun sampai sekitar 5 cm di ujung saluran, supaya air mengalir sendiri.', 'Air hujan dan air cuci motor: saluran 15 cm bertutup kisi baja di sepanjang tembok, masuk bak saring 40 × 40 cm, lalu pipa tanam ke parit depan.', 'Air kanopi masuk talang lalu pipa tanam ke parit depan.'] },
 };
 const outside = () => current === 'denah3d' || !!ROOMS[current].luar;
