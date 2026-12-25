@@ -357,7 +357,7 @@ wall('x', -2.87, -2.67, 6.3, xR(-2.77)); // dinding belakang satu garis lurus
 wall('x', -0.17, 0.03, 6.3, 9.3, [[6.32, 7.32, 0, 2.6, 'pintu', 0, -1]]);
 wall('z', 9.3, 9.5, -2.67, 2.37, [[0.4, 2.1, 0, 2.6, 'lubang']]);
 wall('x', -1.1, -0.9, 9.5, xIn(-1) + 0.05, [[9.53, 10.33, 0, 2.45, 'pintuUPVC', 0, -1, 2.0]]);
-wall('x', 2.17, 2.37, 9.5, xIn(2.3) + 0.05, [[10.1, 11.1, 1.1, 2.4, 'jendela']], { skirt: false });
+wall('x', 2.17, 2.37, 9.5, xIn(2.3) + 0.05, [], { skirt: false });
 wall('x', 6.35, 6.55, 6.3, xIn(6.45) + 0.05, [[6.32, 7.32, 0, 2.6, 'pintu', 0, -1], [8.1, 10.6, 1.1, 1.9, 'kosong']], { skirt: false });
 wall('z', 0, 0.2, -2.88, 6.58, [[-2.4, -1.4, 2.0, 2.4, 'jendelaBuram']], { p: slant, skirt: false });
 wall('z', 0, 0.2, 6.58, 12.25, [], { p: slant, h: 2.4, skirt: false });
@@ -967,7 +967,7 @@ box(M.quantra, -0.012, 0, KT, 0.8, KA, KB, slant);
 for (const x of [-0.94, -0.47]) box(M.oak, x, x + 0.47, 0.08, CT, 5.785, 6.32, slant); box(M.stone, -0.96, 0, CT, CT + 0.03, 5.75, 6.35, slant);
 cabinet(9.95, 6.35, Math.PI, 1.95, 0.585, 0, CT, M.oak, 4, { top: M.stone, handle: M.black });
 // Dinding belakang kompor
-box(M.quantra, -0.012, 0, 0.8, 1.6, 2.43, 6.33, slant); box(M.quantra, 9.5, 10.09, 0.8, 1.6, 2.37, 2.382); box(M.quantra, 7.96, 10.75, 0.8, 1.07, 6.338, 6.35); box(M.quantra, 7.96, 8.07, 1.07, 1.6, 6.338, 6.35); box(M.quantra, 10.63, 10.75, 1.07, 1.6, 6.338, 6.35);
+box(M.quantra, -0.012, 0, 0.8, 1.6, 2.43, 6.33, slant); box(M.quantra, 9.5, 11.17, 0.8, 1.6, 2.37, 2.382); box(M.quantra, 7.96, 10.75, 0.8, 1.07, 6.338, 6.35); box(M.quantra, 7.96, 8.07, 1.07, 1.6, 6.338, 6.35); box(M.quantra, 10.63, 10.75, 1.07, 1.6, 6.338, 6.35);
 // Kompor Rinnai RI-712GA putih, 2 tungku, 71,2 x 41,5 x 20,1 cm, duduk di meja 60 cm; tatakan panci setinggi 80,1 cm
 { const zk = (KA + KB) / 2, x0 = -0.545, x1 = -0.13, xm = -0.32; // x0 = sisi depan
   for (const x of [x0 + 0.05, x1 - 0.05]) for (const z of [-0.3, 0.3]) cyl(M.black, 0.018, 0.018, 0.03, x, KT + 0.015, zk + z, slant);
