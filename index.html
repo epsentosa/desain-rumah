@@ -836,7 +836,7 @@ function chair(x, z, ry, seat = M.linen) { // menghadap +z lokal
 
 // ---------- Ruang tamu ----------
 box(M.rug, 0.75, 2.6, 0, 0.012, 5.2, 8.0);
-// Sofa L Ashley Calicho-8 (Informa, tipe Kanan): 290 x 230 x 104 cm, dudukan 50 cm, kaki 8 cm; bagian selonjor di sisi TV
+// Sofa L Ashley Calicho-8 (Informa, tipe Kanan): 290 x 230 x 104 cm, dudukan 50 cm, kaki 8 cm; bagian selonjor di sisi partisi
 { const m = M.calicho, z0 = 5.1, zc = 6.07, za = 7.77, z1 = 8.0, x0 = 0.03, xd = 1.0, xe = 2.33, s = (za - zc) / 3;
   soft(m, x0, xd, 0.08, 0.34, z0, z1, ROOT, 0.03); soft(m, x0, xe, 0.08, 0.34, z0, zc, ROOT, 0.03); // badan
   soft(m, x0, 0.26, 0.3, 0.88, z0, z1, ROOT, 0.06); soft(m, x0, 1.5, 0.3, 0.88, z0, z0 + 0.2, ROOT, 0.06); // rangka sandaran
@@ -853,11 +853,9 @@ box(M.rug, 0.75, 2.6, 0, 0.012, 5.2, 8.0);
 cyl(M.walnut, 0.36, 0.36, 0.035, 1.62, 0.4, 7.05, ROOT, 48); cyl(M.black, 0.03, 0.03, 0.38, 1.62, 0.2, 7.05); cyl(M.black, 0.2, 0.2, 0.015, 1.62, 0.02, 7.05);
 cyl(M.stone, 0.24, 0.24, 0.03, 1.38, 0.29, 7.6, ROOT, 48); cyl(M.black, 0.025, 0.025, 0.27, 1.38, 0.15, 7.6); cyl(M.black, 0.14, 0.14, 0.015, 1.38, 0.02, 7.6);
 box(M.linen, 1.42, 1.62, 0.418, 0.44, 6.86, 7.0); box(M.sage, 1.44, 1.6, 0.44, 0.458, 6.87, 6.99);
-// Partisi bilah kayu setinggi plafon (posisi garis partisi pada denah) dengan TV
+// Partisi bilah kayu setinggi plafon (posisi garis partisi pada denah), polos dari lantai sampai plafon
 box(M.walnut, 0, 1.97, 0, 0.06, 4.74, 4.84); box(M.walnut, 0, 1.97, H - 0.06, H, 4.74, 4.84);
 for (let x = 0.02; x < 1.96; x += 0.083) box(M.oak, x, x + 0.034, 0.06, H - 0.06, 4.745, 4.835);
-box(M.walnut, 0.12, 1.72, 0.85, 1.95, 4.84, 4.87);
-box(M.screen, 0.2, 1.64, 1.0, 1.82, 4.87, 4.905); box(M.black, 0.19, 1.65, 0.99, 1.0, 4.87, 4.91);
 // Bufet di belakang partisi (sisi ruang keluarga)
 cabinet(1.75, 4.68, Math.PI, 1.7, 0.45, 0.15, 0.72, M.oak, 4, { top: M.stone, kick: false });
 for (const x of [0.12, 1.68]) for (const z of [4.3, 4.6]) box(M.black, x - 0.015, x + 0.015, 0, 0.15, z - 0.015, z + 0.015);
@@ -1261,12 +1259,22 @@ const kawat = (list, p, m = M.steel) => kembar(new THREE.BoxGeometry(1, 1, 1), m
   for (let i = 0; i < p.count; i++) if (p.getX(i) > KX - 0.01 && p.getY(i) > -0.01) p.setY(i, LK(KX, p.getZ(i))); // ujungnya naik landai ke lantai parkir
   o.geometry.computeVertexNormals(); }
 ROOT = scene;
+// ---------- CCTV ----------
+// empat kamera luar setinggi 2,5-2,75 m (yang belakang lebih rendah supaya tidak terhalang kanopi kecil); stop kontaknya di dalam rumah, di balik tembok yang sama
+for (const [p, x, y, z, tx, ty, tz] of [[scene, 1.75, 2.75, 8.59, 3.6, 0.4, 14.5], [up, 7.75, 2.65, 6.55, 8.9, -0.3, 11.8], [scene, 4.65, 2.5, -0.2, 5.5, 0.4, -2.2], [scene, -0.2, 2.75, 4.25, -0.75, 0.6, 1.0]]) {
+  const kx = x < 0 ? -1 : 0, kz = kx ? 0 : z < 0 ? -1 : 1, g = group(x + kx * 0.09, y, z + kz * 0.09, 0, p); // pangkal menempel tembok
+  box(M.white, x + (kx ? -0.012 : -0.045), x + (kx ? 0 : 0.045), y - 0.045, y + 0.045, kx ? z - 0.045 : Math.min(z, z + kz * 0.012), kx ? z + 0.045 : Math.max(z, z + kz * 0.012), p);
+  box(M.white, Math.min(x, x + kx * 0.09) - (kx ? 0 : 0.012), Math.max(x, x + kx * 0.09) + (kx ? 0 : 0.012), y - 0.012, y + 0.012, Math.min(z, z + kz * 0.09) - (kx ? 0.012 : 0), Math.max(z, z + kz * 0.09) + (kx ? 0.012 : 0), p);
+  g.up.set(0, 1, 0); const d = new THREE.Vector3(tx - x, ty - y, tz - z); g.rotation.set(0, 0, 0); g.rotation.order = 'YXZ'; g.rotation.y = Math.atan2(d.x, d.z); g.rotation.x = -Math.atan2(d.y, Math.hypot(d.x, d.z));
+  const b = cyl(M.white, 0.036, 0.036, 0.15, 0, -0.03, 0.04, g); b.rotation.x = Math.PI / 2; const k = cyl(M.black, 0.03, 0.03, 0.004, 0, -0.03, 0.117, g); k.rotation.x = Math.PI / 2;
+  box(M.white, -0.042, 0.042, 0.006, 0.012, -0.04, 0.145, g); // topi penahan hujan
+}
 // ---------- Stop kontak dan saklar ----------
 // [induk, x, y, z, arah hadap, jenis, jumlah]; y dari lantai ruang itu. K = stop kontak, S = saklar, T = stop kontak bertutup tahan air
 { const KN = Math.PI / 2, KR_ = -Math.PI / 2, DP = 0, BL = Math.PI; // hadap: kanan (+x), kiri (-x), depan (+z), belakang (-z)
   const TITIK = [
     // Ruang tamu
-    [scene, 2.95, 1.2, 7.38, KR_, 'S', 3], [scene, 1.45, 0.925, 4.87, DP, 'K', 3],
+    [scene, 2.95, 1.2, 7.38, KR_, 'S', 3],
     // Ruang baca
     [scene, 0, 1.2, 1.32, KN, 'S', 2], [scene, 2.95, 1.2, 2.16, KR_, 'S', 2], [scene, 1.55, 0.95, 4.74, BL, 'K', 3],
     // Lorong
@@ -1282,6 +1290,8 @@ ROOT = scene;
     [up, 7.63, 0.3, 6.35, BL, 'K', 1], [slant, 0, 2.0, 5.00, KR_, 'K', 1],
     // Kamar mandi, laundry
     [up, 9.515, 1.2, -2.28, KN, 'T', 1], [up, 9.5, 1.2, 0.2, KN, 'S', 3], [up, 10.85, 1.27, -0.9, DP, 'T', 2],
+    // CCTV: satu stop kontak di balik tiap kamera, dekat plafon
+    [scene, 1.75, 2.75, 8.39, BL, 'K', 1], [up, 7.75, 2.75, 6.35, BL, 'K', 1], [scene, 4.65, 2.75, 0, DP, 'K', 1], [scene, 0, 2.75, 4.25, KN, 'K', 1],
     // Luar: teras, carport, taman
     [scene, 6.08, 0.6, 13.3, KR_, 'T', 2], [slant, 0, 0.85, 11.0, KR_, 'T', 2],
   ];
@@ -1361,9 +1371,9 @@ const ROOMS = {
   atas: { t: 'Dari atas', s: 'Tampak atas seluruh rumah', cam: [[5.4, 32, 5.5], [5.4, 0, 5.45]], luar: 1, n: ['Geser pengatur kanopi untuk menggeser kacanya ke atas atau menutupnya.', 'Matikan atap usulan untuk melihat hanya bagian atap yang sudah kamu desain.'] },
   samping: { t: 'Dari belakang', s: 'Sisi kanopi, dak, dan tandon', cam: [[20.5, 13, -9.5], [7.2, 2, 2.6]], luar: 1, n: ['Kanopi taman kecil: setengah atas Alderon tetap, setengah bawah kaca yang digeser dari bawah ke atas.', 'Pompa pendorong ada di dak, dekat tandon, supaya air shower dan kran kencang.', 'Tandon berada di dak di atas kamar mandi; dak diteruskan sampai di atas laundry. Lantai dak miring 2% ke satu sudut; airnya turun lewat pipa ke talang kanopi geser, lalu ke parit depan.', 'Dinding belakang Kamar 3 dan kamar mandi satu garis lurus.', 'Tidak ada air atap yang dibuang ke belakang; semua talang mengalir ke parit depan.'] },
   denah3d: { t: 'Denah 3D', s: 'Seluruh rumah, plafon disembunyikan', cam: [[3.4, 19.5, 18.5], [5.6, 0, 5.3]], n: ['Gaya tropis modern hangat: dinding putih gading, kayu oak, logam hitam, aksen hijau sage dan terakota.', 'Semua pintu kayu oak terang sewarna anak tangga lorong, kecuali kamar mandi (UPVC putih) dan pintu taman (baja abu arang); bukaan tanpa pintu berupa tembok polos.', 'Posisi dinding, pintu, jendela, dan perabot utama mengikuti denah terbaru.', 'Plafon 3,50 m di semua ruang, kecuali kamar mandi 3,00 m.', 'Lantai bangunan baru (sisi kanan) {naik} cm lebih tinggi dari bangunan lama.'] },
-  depan: { t: 'Tampak depan', s: 'Eksterior Japandi industrial', cam: [[-1.2, 2.3, 20.5], [4.0, 1.75, 9.5]], luar: 1, n: ['Sisi Japandi: bilah kayu jati, dinding putih hangat, tanaman secukupnya.', 'Sisi industrial: acian semen bertali air, kanopi dan topi tembok baja hitam, lampu dinding hitam.', 'Kanopi rangka hollow hitam dengan atap Alderon, lebar 5,9 m, menjorok 2 m menutupi teras dan jendela Kamar 1.', 'Air kanopi teras ditampung talang, turun lewat paralon hitam di tiang, lalu lewat pipa tanam di bawah carport ke parit depan.', 'Di bawahnya ada dua kursi, meja kecil, dan pot bunga kecil.', 'Lantai teras granit abu-abu, carport beton.', 'Listrik luar bertutup tahan air: 2 di tembok carport.'] },
+  depan: { t: 'Tampak depan', s: 'Eksterior Japandi industrial', cam: [[-1.2, 2.3, 20.5], [4.0, 1.75, 9.5]], luar: 1, n: ['Sisi Japandi: bilah kayu jati, dinding putih hangat, tanaman secukupnya.', 'Sisi industrial: acian semen bertali air, kanopi dan topi tembok baja hitam, lampu dinding hitam.', 'Kanopi rangka hollow hitam dengan atap Alderon, lebar 5,9 m, menjorok 2 m menutupi teras dan jendela Kamar 1.', 'Air kanopi teras ditampung talang, turun lewat paralon hitam di tiang, lalu lewat pipa tanam di bawah carport ke parit depan.', 'Di bawahnya ada dua kursi, meja kecil, dan pot bunga kecil.', 'Lantai teras granit abu-abu, carport beton.', 'Listrik luar bertutup tahan air: 2 di tembok carport.', 'CCTV: empat kamera luar setinggi 2,5–2,75 m, yaitu di samping pintu utama (carport dan jalan), di tembok dapur (taman, motor, pintu baja), di belakang (taman belakang, Dutch door, jendela Kamar 3), dan di sisi kiri (pintu samping dan jendela ruang baca). Stop kontaknya di dalam rumah.'] },
   teras: { t: 'Masuk rumah', s: 'Mulai dari teras, berjalan lurus ke pintu', cam: [[2.3, 1.6, 12.3], [2.3, 1.5, 8.5]], n: ['Berjalanlah ke pintu utama; semua pintu terbuka sendiri saat didekati.', 'Teras 8,92 m² dan carport 28,8 m² mengikuti denah.'] },
-  tamu: { t: 'Ruang tamu', s: '24,8 m² · 2,95 × 8,39 m · plafon 3,50 m', cam: [[2.72, 1.6, 8.2], [0.75, 1.15, 4.9]], n: ['Sofa L Ashley Calicho-8 dari Informa, tipe Kanan, kain krem beige, 290 × 230 × 104 cm dengan empat bantal; bagian selonjornya di sisi TV.', 'Partisi bilah oak setinggi plafon sekaligus tempat TV, cahaya tetap tembus.', 'Gorden dipasang dekat plafon supaya tinggi 3,5 m terasa.', 'Pintu utama 90 × 210 cm.', 'Jendela depan 120 × 185 cm: bingkai aluminium hitam tebal, kaca mati dengan kotak-kotak 3 × 5, tepi atasnya rata dengan kusen pintu utama.', 'Lantai granit 60 × 60 cm warna krem.', 'Listrik: saklar 3 tombol di dekat pintu utama; stop kontak 3 di bawah TV.'] },
+  tamu: { t: 'Ruang tamu', s: '24,8 m² · 2,95 × 8,39 m · plafon 3,50 m', cam: [[2.72, 1.6, 8.2], [0.75, 1.15, 4.9]], n: ['Sofa L Ashley Calicho-8 dari Informa, tipe Kanan, kain krem beige, 290 × 230 × 104 cm dengan empat bantal; bagian selonjornya di sisi partisi.', 'Partisi bilah oak polos setinggi plafon, tanpa TV, cahaya tetap tembus.', 'Gorden dipasang dekat plafon supaya tinggi 3,5 m terasa.', 'Pintu utama 90 × 210 cm.', 'Jendela depan 120 × 185 cm: bingkai aluminium hitam tebal, kaca mati dengan kotak-kotak 3 × 5, tepi atasnya rata dengan kusen pintu utama.', 'Lantai granit 60 × 60 cm warna krem.', 'Listrik: saklar 3 tombol di dekat pintu utama.'] },
   baca: { t: 'Ruang baca', s: 'Bagian belakang ruang tamu', cam: [[2.6, 1.6, 0.35], [0.9, 1.1, 4.0]], n: ['Pintu samping 90 × 210 cm.', 'Jendela samping 150 × 210 cm, tiga daun masing-masing 50 cm: daun swing 160 cm di atas dengan teralis 10 kotak, kaca mati 50 cm di bawah; bagian yang bisa dibuka mulai 90 cm dari lantai.', 'Bufet 1,70 m di balik partisi dengan TV 43 inci di atasnya.', 'Dinding kanan dikosongkan supaya jalur jalan lega.', 'Listrik: saklar di dekat pintu samping dan di sebelah bukaan lorong; stop kontak 3 di belakang TV.'] },
   belakang: { t: 'Dutch door', s: 'Pintu lorong ke taman belakang, 80 × 210 cm', cam: [[4.3, 1.6, 2.0], [5.0, 1.2, 0]], n: ['Daun atas {a} cm ({pa}%) dan daun bawah {b} cm ({pb}%).', 'Papan kayu beralur tegak, tebal 4 cm, dengan kusen 15 cm dan perangkat hitam.', 'Membuka ke luar; engsel di kanan dan gagang di kiri. Daun yang terbuka merapat ke dinding Kamar 3.', 'Buka atau tutup daun atas lewat centang di panel. Daun bawah terbuka saat didekati.'] },
   tamanbelakang: { t: 'Taman belakang', s: 'Dutch door dilihat dari luar', cam: [[4.75, 1.75, -3.7], [5.1, 1.05, 0]], n: ['Undakan seukuran keset, 80 × 50 cm, untuk melepas sandal, 10 cm di atas tanah dan 10 cm di bawah lantai rumah.', 'Kanopi kecil 1,13 × 0,92 m melindungi sandal dan pintu kayu dari hujan.', 'Daun atas terbuka memberi cahaya dan angin ke lorong, sementara daun bawah tetap tertutup.'] },
