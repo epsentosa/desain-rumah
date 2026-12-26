@@ -1114,19 +1114,21 @@ for (const d of [0, 0.11]) { // sepasang sandal; tingginya masih di bawah sapuan
   soft(M.walnut, 5.29 + d, 5.385 + d, -0.1, -0.078, -0.6, -0.34, scene, 0.01); box(M.black, 5.294 + d, 5.381 + d, -0.078, -0.05, -0.54, -0.48, scene);
 }
 
-// ---------- Septic tank dan sumur resapan (buis beton Ø 1 m) di taman belakang, digeser ke kiri dari Dutch door ----------
-// Tepi tangki: 1,95 m dari dinding belakang rumah lama, 3,15 m dari Kamar 3, 2,3 m dari kusen Dutch door, 10 m dari sumur bor (6.87, 6.93)
-{ const TZK = -2.7, TK = 2.4, RS = 0.8, tanah = -0.2;
-  for (const [x, dalam] of [[TK, 2.5], [RS, 2.0]]) {
-    cyl(M.concrete, 0.55, 0.55, dalam, x, tanah - 0.02 - dalam / 2, TZK, scene, 48); // badan buis di dalam tanah
-    cyl(M.concrete, 0.6, 0.6, 0.08, x, tanah + 0.04, TZK, scene, 48); // tutup cor
+// ---------- Septic tank dan sumur resapan (buis beton Ø 80 cm) di taman belakang, digeser ke kiri dari Dutch door ----------
+// Batas tanah: segaris dinding belakang Kamar 3 (z = -2.87) sampai garis tembok kiri rumah lama (x = -0.23)
+// Tepi tangki: 1,5 m dari dinding belakang rumah lama, 25 cm dari batas tanah, 3,95 m dari Kamar 3, 3,1 m dari kusen Dutch door, 10 m dari sumur bor (6.87, 6.93)
+{ const TZK = -2.17, TK = 1.7, RS = 0.55, tanah = -0.2;
+  for (const [x, dalam] of [[TK, 3.0], [RS, 2.5]]) {
+    cyl(M.concrete, 0.45, 0.45, dalam, x, tanah - 0.02 - dalam / 2, TZK, scene, 48); // badan buis di dalam tanah
+    cyl(M.concrete, 0.5, 0.5, 0.08, x, tanah + 0.04, TZK, scene, 48); // tutup cor
     box(M.black, x - 0.205, x + 0.205, tanah + 0.08, tanah + 0.083, TZK - 0.205, TZK + 0.205, scene); // celah lubang kontrol
     box(M.concrete, x - 0.19, x + 0.19, tanah + 0.08, tanah + 0.1, TZK - 0.19, TZK + 0.19, scene);
     for (const d of [-0.1, 0.1]) box(M.steel, x + d - 0.03, x + d + 0.03, tanah + 0.1, tanah + 0.108, TZK - 0.006, TZK + 0.006, scene); // pegangan
   }
-  cyl(M.gutter, 0.03, 0.03, 2.2, TK - 0.4, tanah + 1.18, TZK - 0.3, scene); { const o = cyl(M.gutter, 0.03, 0.03, 0.22, TK - 0.4, tanah + 2.28, TZK - 0.3, scene); o.rotation.z = Math.PI / 2; } // pipa hawa
-  pipaTanam(0.055, [10.36, -0.4, -2.35], [TK + 0.55, -0.55, TZK]); // pipa kloset 4 inci, turun 2%, hanya untuk kloset
-  pipaTanam(0.055, [TK - 0.55, -0.6, TZK], [RS + 0.55, -0.61, TZK]); // luapan tangki ke resapan
+  cyl(M.gutter, 0.03, 0.03, 2.2, TK + 0.65, tanah + 1.18, TZK - 0.35, scene); { const o = cyl(M.gutter, 0.03, 0.03, 0.22, TK + 0.65, tanah + 2.28, TZK - 0.35, scene); o.rotation.z = Math.PI / 2; } // pipa hawa
+  pipaTanam(0.055, [10.36, -0.4, -2.35], [TK + 0.45, -0.57, TZK]); // pipa kloset 4 inci, turun 2%, hanya untuk kloset
+  pipaTanam(0.055, [TK - 0.45, -0.62, TZK], [RS + 0.45, -0.63, TZK]); // luapan tangki ke resapan
+  box(M.black, -0.23, 6.1, tanah, tanah + 0.012, -2.89, -2.85, scene); box(M.black, -0.25, -0.21, tanah, tanah + 0.012, -2.89, -0.2, scene); // garis batas tanah
 }
 
 const kanopiDepan = group(0, 0, 0, 0, scene);
@@ -1442,7 +1444,7 @@ const ROOMS = {
   baca: { t: 'Ruang baca', s: 'Bagian belakang ruang tamu', cam: [[2.6, 1.6, 0.35], [0.9, 1.1, 4.0]], n: ['Pintu samping 90 × 210 cm.', 'Jendela samping 150 × 210 cm, tiga daun masing-masing 50 cm: daun swing 160 cm di atas dengan teralis 10 kotak, kaca mati 50 cm di bawah; bagian yang bisa dibuka mulai 90 cm dari lantai.', 'Bufet 1,70 m di balik partisi dengan TV 43 inci di atasnya.', 'Dinding kanan dikosongkan supaya jalur jalan lega.', 'Listrik: saklar di dekat pintu samping dan di sebelah bukaan lorong; stop kontak 3 di belakang TV.'] },
   belakang: { t: 'Dutch door', s: 'Pintu lorong ke taman belakang, 80 × 210 cm', cam: [[4.3, 1.6, 2.0], [5.0, 1.2, 0]], n: ['Daun atas {a} cm ({pa}%) dan daun bawah {b} cm ({pb}%).', 'Motif kisi-kisi tegak: papan polos 14 cm di sisi gagang, lalu 13 kisi selebar 4 cm dengan alur 1 cm, sejajar di daun atas dan bawah. Tebal daun 4 cm, kusen 15 cm, gagang hitam melengkung.', 'Pengunci di sisi dalam: daun atas punya grendel ke atas dan ke samping; daun bawah punya dua grendel ke samping (dekat tepi atas dan dekat lantai), ditambah kunci gagang.', 'Membuka ke luar; engsel di kanan dan gagang di kiri. Daun yang terbuka merapat ke dinding Kamar 3.', 'Buka atau tutup daun atas lewat centang di panel. Daun bawah terbuka saat didekati.'] },
   tamanbelakang: { t: 'Taman belakang', s: 'Dutch door dilihat dari luar', cam: [[4.75, 1.75, -3.7], [5.1, 1.05, 0]], n: ['Undakan seukuran keset, 80 × 50 cm, untuk melepas sandal, 10 cm di atas tanah dan 10 cm di bawah lantai rumah.', 'Kanopi kecil 1,13 × 0,92 m melindungi sandal dan pintu kayu dari hujan.', 'Daun atas terbuka memberi cahaya dan angin ke lorong, sementara daun bawah tetap tertutup.'] },
-  septik: { t: 'Septic tank', s: 'Taman belakang, di kiri Dutch door', cam: [[-1.8, 4.6, -9.2], [3.1, 0.2, -1.4]], luar: 1, n: ['Dua sumur buis beton Ø 1 m: tangki kedap (dasar dicor, sambungan diplester) lalu sumur resapan.', 'Tepi tangki 2,3 m dari kusen Dutch door, 1,95 m dari dinding belakang rumah lama, dan 3,15 m dari dinding Kamar 3.', 'Tepi tangki sekitar 10 m dan tepi resapan sekitar 10,8 m dari sumur bor.', 'Pipa 4 inci khusus kloset, turun 2%, lewat bawah Kamar 3; dipasang sebelum lantainya dicor. Air shower dan wastafel tetap ke bak kontrol.', 'Ada pipa hawa dan lubang kontrol untuk sedot.', 'Perlu lahan belakang sekitar 3,5 m; batas tanah, sumur tetangga, dan muka air tanah harus dicek di lapangan.'] },
+  septik: { t: 'Septic tank', s: 'Taman belakang, di kiri Dutch door', cam: [[-0.8, 5.2, -7.6], [2.4, 0.1, -1.5]], luar: 1, n: ['Dua sumur buis beton Ø 80 cm: tangki kedap (dasar dicor, sambungan diplester) lalu sumur resapan.', 'Garis hitam di tanah adalah batas tanah: segaris dinding belakang Kamar 3 sampai garis tembok kiri rumah lama.', 'Tepi tangki 3,1 m dari kusen Dutch door, 1,5 m dari dinding belakang rumah lama, 3,95 m dari dinding Kamar 3, dan 25 cm dari batas tanah.', 'Tepi tangki sekitar 10 m dan tepi resapan sekitar 10,6 m dari sumur bor.', 'Pipa 4 inci khusus kloset, sekitar 8,2 m, turun 2%, lewat bawah Kamar 3; dipasang sebelum lantainya dicor. Air shower dan wastafel tetap ke bak kontrol.', 'Ada pipa hawa dan lubang kontrol untuk sedot.', 'Dekat batas tanah: cek pondasi dan sumur tetangga, serta muka air tanah, sebelum menggali.'] },
   lorong: { t: 'Lorong', s: '6,29 m² · 2,90 × 2,17 m · plafon 3,50 m', cam: [[2.45, 1.6, 0.95], [6.2, 1.45, 1.2]], n: ['Tangga ke dapur: 3 anak tangga, tiap langkah naik {r} cm, injakan 28 cm, {t}.', 'Rel gaya Japandi: bilah oak ramping, pegangan oak setinggi 88 cm, dan tiang baja hitam; menerus menutup tepi lantai dapur.', '{d}', 'Dutch door ke taman belakang, 80 × 210 cm.', 'Listrik: saklar di dekat Dutch door dan di samping pintu Kamar 2; stop kontak 2 setinggi 30 cm di dinding belakang.'] },
   kamar1: { t: 'Kamar 1', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[3.4, 1.9, 5.8], [5.9, 1.05, 7.0]], n: ['Kasur 160 × 200 cm, dinding kepala warna terakota.', 'Meja rias dangkal 33 cm di sisi kanan.', 'Listrik: saklar dan 2 stop kontak di samping kasur dekat pintu, 2 di meja rias, dan 1 di atas untuk AC.', 'Pintu 90 × 210 cm. Satu jendela swing 70 × 210 cm ke teras, di pojok dekat pintu taman; kaca polos dengan teralis besi 8 kotak di daun atas, ukuran dan modelnya sama persis dengan jendela Kamar 3.'] },
   kamar2: { t: 'Kamar 2', s: '8,70 m² · 2,90 × 3,00 m · plafon 3,50 m', cam: [[5.95, 1.9, 2.5], [3.9, 1.0, 4.8]], n: ['Kasur 160 × 200 cm, dinding kepala hijau sage.', 'Lemari putih 1,50 m sampai plafon di dinding kiri, tiga pintu dengan cermin di pintu tengah; jarak ke kasur sekitar 68 cm.', 'Listrik: saklar di dekat pintu dan di samping kasur; stop kontak 2 di samping kasur dan 1 di atas untuk AC.', 'Pintu 90 × 210 cm. Tidak ada jendela di denah, jadi perlu ventilasi lain, misalnya exhaust fan.'] },
@@ -1538,7 +1540,7 @@ const tags = [['Ruang tamu', '24,8 m²', 1.5, 6.4], ['Lorong', '6,29 m²', 4.6, 
   const id = ['tamu', 'lorong', 'kamar1', 'kamar2', 'kamar3', 'dapur', 'mandi', 'kecil', 'kecil', 'taman', 'teras', 'teras'][i];
   const e = Object.assign(document.createElement('button'), { className: 'tag', onclick: () => show(id) }), sp = document.createElement('span'); sp.textContent = ` · ${b}`; e.append(a, sp); $('tags').append(e); return { e, p: new THREE.Vector3(x, x > 6.3 ? 2.2 : 1.2, z) };
 });
-for (const [a, x, y, z, kiri, depan] of [['Atap pelana 30°', 7.6, 6.0, 4.2], ['Kanopi geser', 10.5, 4.9, 1.1], ['Dak + tandon', 10.6, 6.1, -1.9], ['Talang utama', 11.2, 4.5, 5.2], ['Atap usulan', 2.8, 5.4, 4.2, 1], ['Taman belakang', 4.6, 0.2, -1.6, 0, 2], ['Septic tank', 2.4, 0.35, -2.7, 0, 2], ['Resapan', 0.8, 0.35, -2.7, 0, 2], ['Taman', 8.0, 1.3, 9.6, 0, 1], ['Carport', 3, 0.2, 12.6, 0, 1]]) {
+for (const [a, x, y, z, kiri, depan] of [['Atap pelana 30°', 7.6, 6.0, 4.2], ['Kanopi geser', 10.5, 4.9, 1.1], ['Dak + tandon', 10.6, 6.1, -1.9], ['Talang utama', 11.2, 4.5, 5.2], ['Atap usulan', 2.8, 5.4, 4.2, 1], ['Taman belakang', 4.6, 0.2, -1.6, 0, 2], ['Septic tank', 1.7, 0.35, -2.17, 0, 2], ['Resapan', 0.55, 0.35, -2.17, 0, 2], ['Taman', 8.0, 1.3, 9.6, 0, 1], ['Carport', 3, 0.2, 12.6, 0, 1]]) {
   const e = Object.assign(document.createElement('div'), { className: 'tag diam', textContent: a }); $('tags').append(e); tags.push({ e, p: new THREE.Vector3(x, y, z), luar: 1, kiri, depan });
 }
 $('open').oninput = () => { canopySet($('open').value / 100); renderer.shadowMap.needsUpdate = dirty = true; };
