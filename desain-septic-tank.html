@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Septic tank buis beton</title>
+<meta name="claude:search" content="Gambar 3D interaktif septic tank dari buis beton: tangki 2 cempolong dan sumur resapan 4 cempolong, terpotong sehingga bagian dalam tanah terlihat. Pengunjung memutar gambar, melihat aliran air, dan mengganti tinggi buis untuk melihat kedalaman dan isinya.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:#a9d0e4;color:#2b1c12;font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+#v{position:fixed;inset:0 360px 0 0;overflow:hidden}canvas{display:block;touch-action:none}
+aside{position:fixed;right:0;top:0;bottom:0;width:360px;background:#3b2618;color:#fbf1e6;padding:22px 22px 28px;overflow:auto}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:700}h2{font-size:17px;margin:20px 0 8px}
+p{margin:0 0 8px}.r{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Barlow,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1.5px solid #b08c70;border-radius:8px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#ffb02e;border-color:#ffb02e;color:#2b1c12}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #6b4c38}dt{color:#e3cdb9}dd{margin:0;font-weight:600;text-align:right}
+.w{background:#ffb02e;color:#2b1c12;border-radius:8px;padding:12px 14px;margin-top:16px}
+.l{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;background:#2b1c12;color:#fff;font-size:14px;font-weight:600;padding:3px 9px;border-radius:6px}
+.n{background:#ffb02e;color:#2b1c12;border-radius:50%;width:28px;height:28px;padding:0;display:grid;place-items:center;font-weight:700}
+#m{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;padding:20px;text-align:center}
+@media(max-width:760px){#v{inset:0 0 44% 0}aside{left:0;top:56%;width:auto;padding:14px 16px 24px}h1{font-size:26px}.l{font-size:13px;padding:2px 7px}.kecil{display:none}.n{width:24px;height:24px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="v"><div id="m">Menyiapkan gambar 3D…</div></div>
+<aside>
+<h1>Septic tank buis beton</h1>
+<p>Dua sumur: tangki 2 cempolong, lalu resapan 4 cempolong. Tidak ada sumur ketiga.</p>
+<div class="r" id="lihat"></div>
+<h2>Tampilan</h2><div class="r" id="mode"></div>
+<h2>Tinggi satu cempolong</h2><div class="r" id="tinggi"></div>
+<h2>Ukuran</h2><dl id="u"></dl>
+<div class="w" id="w"></div>
+<h2>Cara kerjanya</h2>
+<p>Kotoran dari kloset masuk ke tangki. Lumpur mengendap di dasar, kerak mengapung di atas.</p>
+<p>Air yang lebih jernih di tengah keluar lewat pipa T ke resapan, lalu merembes ke tanah lewat lubang buis dan dasar yang tidak dicor.</p>
+<h2>Yang perlu dijaga</h2>
+<p>Tangki harus kedap: dasar dicor dan sambungan buis diplester. Resapan sebaliknya, dindingnya berlubang dan dasarnya kerikil dan ijuk.</p>
+<p>Hanya untuk kloset. Air mandi, cucian, dan hujan jangan masuk ke sini.</p>
+<p>Diameter dalam 80 cm mengikuti desain rumah. Tebal buis, letak pipa, dan jarak antar sumur adalah perkiraan.</p>
+</aside>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = i => document.getElementById(i), el = $('v'), S = { H: 0.5, potong: true, lihat: 'semua' };
+const R = 0.4, RO = 0.46, XT = -0.65, XR = 0.65, IN = -0.24, OUT = -0.3, koma = (n, d = 2) => n.toFixed(d).replace('.', ',');
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xa9d0e4);
+const cam = new THREE.PerspectiveCamera(38, 1, 0.05, 60), ren = new THREE.WebGLRenderer({ antialias: true });
+ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; el.append(ren.domElement);
+const orb = new OrbitControls(cam, ren.domElement); orb.enableDamping = true; orb.minDistance = 1.2; orb.maxDistance = 14;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb79a80, 1.7));
+const sun = new THREE.DirectionalLight(0xfff2dc, 2.4); sun.position.set(-2.5, 5, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -5, far: 16 }); scene.add(sun);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o }), bening = (c, a) => mat(c, { transparent: true, opacity: a, roughness: 0.2, depthWrite: false });
+const M = { buis: mat(0xb9b8b2), cor: mat(0x8f8e89), plester: mat(0xd9d7cf), lubang: mat(0x2a241f), pvc: mat(0xe8762c, { roughness: 0.45 }), hawa: mat(0xf4f4f1, { roughness: 0.4 }), rumput: mat(0x6f9e3f), kerikil: mat(0x9b9488), ijuk: mat(0x2f241c),
+  lumpur: mat(0x4a321d), kerak: mat(0x8a6a3a), air: bening(0x6f9c86, 0.62), resap: bening(0x5fb0d6, 0.5), tetes: mat(0x1f86c7, { emissive: 0x0d4f7c }), kotor: mat(0x6b4a20) };
+const tanah = [mat(0x7b5636), mat(0xa9744a), mat(0xc39a66)];
+let G, labels = [], jalur = [];
+const add = (geo, m, x, y, z, bayang = true) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = bayang; G.add(o); return o; };
+// Cincin atau cakram, dasar di y; terpotong = hanya setengah belakang
+function silinder(m, x, y, h, r1, r0 = 0) {
+  const s = new THREE.Shape(), a = S.potong ? Math.PI : Math.PI * 2;
+  s.absarc(0, 0, r1, 0, a, false);
+  if (r0) { if (S.potong) s.absarc(0, 0, r0, a, 0, true); else { const l = new THREE.Path(); l.absarc(0, 0, r0, 0, a, true); s.holes.push(l); } }
+  return add(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 48 }).rotateX(-Math.PI / 2), m, x, y, 0, !m.transparent);
+}
+function pipa(m, r, a, b) { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), o = add(new THREE.CylinderGeometry(r, r, p.distanceTo(q), 24), m, 0, 0, 0); o.position.copy(p).lerp(q, 0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.sub(p).normalize()); }
+function label(t, x, y, z = 0, c = '') { const e = Object.assign(document.createElement('div'), { className: 'l ' + c, textContent: t }); el.append(e); labels.push({ e, p: new THREE.Vector3(x, y, z) }); }
+function bangun() {
+  if (G) { scene.remove(G); G.traverse(o => o.geometry?.dispose()); } for (const l of labels) l.e.remove(); labels = []; G = new THREE.Group(); scene.add(G);
+  const { H, potong } = S, dT = 2 * H, dR = 4 * H, dasar = -dR - 0.45, zi = potong ? 0.01 : 0;
+  if (potong) { // tanah setengah belakang, berlapis, bercelah untuk kedua sumur
+    const y = [...new Set([0, -0.3, -1.1, -dT - 0.1, -dR, dasar])].filter(v => v >= dasar).sort((a, b) => b - a);
+    for (let i = 1; i < y.length; i++) {
+      const mid = (y[i] + y[i - 1]) / 2, s = new THREE.Shape(); s.moveTo(-2.1, 0);
+      for (const [x, d] of [[XT, dT + 0.1], [XR, dR]]) if (-mid < d) { s.lineTo(x - RO, 0); s.absarc(x, 0, RO, Math.PI, 0, true); }
+      s.lineTo(2.1, 0); s.lineTo(2.1, 1.25); s.lineTo(-2.1, 1.25); s.closePath();
+      add(new THREE.ExtrudeGeometry(s, { depth: y[i - 1] - y[i], bevelEnabled: false, curveSegments: 40 }).rotateX(-Math.PI / 2), tanah[-mid < 0.3 ? 0 : -mid < 1.1 ? 1 : 2], 0, y[i], 0);
+    }
+    const s = new THREE.Shape(); s.moveTo(-2.1, 0); for (const x of [XT, XR]) { s.lineTo(x - RO - 0.05, 0); s.absarc(x, 0, RO + 0.05, Math.PI, 0, true); } s.lineTo(2.1, 0); s.lineTo(2.1, 1.25); s.lineTo(-2.1, 1.25); s.closePath();
+    add(new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: false, curveSegments: 40 }).rotateX(-Math.PI / 2), M.rumput, 0, 0, 0);
+  }
+  for (const [x, n, kedap] of [[XT, 2, 1], [XR, 4, 0]]) for (let i = 0; i < n; i++) {
+    silinder(M.buis, x, -(i + 1) * H + 0.006, H - 0.012, RO, R);
+    silinder(kedap ? M.plester : M.lubang, x, -(i + 1) * H - 0.006, 0.012, RO - 0.004, R + (kedap ? -0.004 : 0.004));
+    if (!kedap && i) for (let k = 0; k < 2 * H / 0.5; k++) for (let j = 0; j < (potong ? 6 : 14); j++) { // lubang rembesan
+      const a = potong ? (j + 0.5 + (k % 2) * 0.3) / 6.4 * Math.PI : j / 14 * Math.PI * 2 + k * 0.2, r = potong ? R : RO, o = add(new THREE.CylinderGeometry(0.018, 0.018, 0.006, 14), M.lubang, x + r * Math.cos(a), -(i + 1) * H + (k + 0.5) * H / (2 * H / 0.5), -r * Math.sin(a), false);
+      o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.cos(a), 0, -Math.sin(a))); }
+    label(i + 1, x + (potong ? 0 : 0), -(i + 0.5) * H, potong ? -R : RO, 'n');
+  }
+  silinder(M.cor, XT, -dT - 0.1, 0.1, RO); // dasar tangki dicor
+  for (const x of [XT, XR]) { silinder(M.cor, x, 0.005, 0.08, RO + 0.05); add(new THREE.BoxGeometry(0.36, 0.03, potong ? 0.18 : 0.36), M.buis, x, 0.1, potong ? -0.12 : 0); add(new THREE.BoxGeometry(0.14, 0.015, 0.02), M.lubang, x, 0.122, -0.12); }
+  if (potong) { // isi
+    const sl = 0.16 * dT; silinder(M.lumpur, XT, -dT, sl, R - 0.004); silinder(M.air, XT, -dT + sl, dT + OUT - sl - 0.03, R - 0.004); silinder(M.kerak, XT, OUT - 0.03, 0.03, R - 0.004);
+    silinder(M.kerikil, XR, -dR, 0.1, R - 0.03); silinder(M.ijuk, XR, -dR + 0.2, 0.05, R - 0.004); silinder(M.resap, XR, -dR + 0.25, 0.28 * dR, R - 0.004);
+    let s = 7; const acak = () => (s = s * 16807 % 2147483647) / 2147483647, im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.036, 0), M.kerikil, 260), d = new THREE.Object3D();
+    for (let i = 0; i < 260; i++) { const a = acak() * Math.PI, r = Math.sqrt(acak()) * (R - 0.04); d.position.set(XR + r * Math.cos(a), -dR + 0.03 + acak() * 0.15, -r * Math.sin(a)); d.rotation.set(acak() * 6, acak() * 6, 0); d.scale.setScalar(0.7 + acak() * 0.6); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
+    im.castShadow = im.receiveShadow = true; G.add(im);
+  }
+  const p = 0.055, xi = XT - R + 0.1, xo = XT + R - 0.1, bw = Math.max(OUT - 0.3, -dT + 0.25);
+  pipa(M.pvc, p, [-2.1, IN + 0.025, zi], [xi, IN, zi]); pipa(M.pvc, p, [xi, IN + 0.14, zi], [xi, bw, zi]); // pipa T masuk
+  pipa(M.pvc, p, [xo, OUT, zi], [XR - R + 0.08, OUT - 0.02, zi]); pipa(M.pvc, p, [xo, OUT + 0.16, zi], [xo, bw, zi]); // pipa T keluar
+  pipa(M.hawa, 0.03, [XT + 0.3, 0.05, -0.2], [XT + 0.3, 1.25, -0.2]); pipa(M.hawa, 0.03, [XT + 0.2, 1.25, -0.2], [XT + 0.4, 1.25, -0.2]);
+  label('Tangki: 2 cempolong', XT, 0.34, 0.1); label('Resapan: 4 cempolong', XR + 0.12, 0.34, 0.1); label('Pipa hawa', XT + 0.3, 1.42, -0.2); label('Dari kloset, 4 inci', -1.6, IN + 0.16, 0.05);
+  label(koma(dT, 1) + ' m', XT - RO - 0.2, -dT / 2 - 0.22, 0.05); label(koma(dR, 1) + ' m', XR + RO + 0.2, -dR / 2, 0.05);
+  if (potong) { label('Dasar dicor, kedap', XT, -dT - 0.2, 0.05, 'kecil'); label('Kerikil dan ijuk, tidak dicor', XR, -dR - 0.12, 0.05, 'kecil'); label('Merembes ke tanah', XR + 1, -dR * 0.72, 0.05, 'kecil'); }
+  for (const [x, d] of [[XT - RO - 0.08, dT], [XR + RO + 0.08, dR]]) { const g = zi + 0.012; pipa(M.lubang, 0.006, [x, 0, g], [x, -d, g]); for (const y of [0, -d]) pipa(M.lubang, 0.006, [x - 0.05, y, g], [x + 0.05, y, g]); }
+  // aliran: [titik lintasan, jumlah, bahan]
+  const f = potong ? 0.09 : 0; jalur = [];
+  const alir = (pts, n, m) => { const c = new THREE.CurvePath(); for (let i = 1; i < pts.length; i++) c.add(new THREE.LineCurve3(new THREE.Vector3(...pts[i - 1]), new THREE.Vector3(...pts[i]))); const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.02, 12, 8), m, n); im.frustumCulled = false; G.add(im); jalur.push({ c, n, im }); };
+  if (potong) { const aw = -dR + 0.25 + 0.28 * dR;
+    alir([[-2.1, IN + 0.02, f], [xi, IN, f], [xi, bw - 0.03, f], [xi + 0.06, -dT + 0.2 * dT, 0.03]], 14, M.kotor);
+    alir([[XT, bw - 0.05, 0.03], [xo, bw - 0.05, f], [xo, OUT, f], [XR - R + 0.1, OUT - 0.02, f], [XR - R + 0.17, OUT - 0.1, 0.04], [XR - R + 0.18, aw, 0.03]], 18, M.tetes);
+    for (const y of [aw - 0.06, -dR + 0.35]) for (const k of [-1, 1]) alir([[XR + k * 0.2, y, 0.03], [XR + k * (RO + 0.4), y - 0.12, 0.03]], 5, M.tetes);
+    for (const x of [-0.2, 0.05, 0.25]) alir([[XR + x, -dR + 0.2, 0.03], [XR + x * 1.4, -dR - 0.38, 0.03]], 4, M.tetes); }
+  const V = Math.PI * R * R * (dT + OUT), hari = V / 0.15;
+  $('u').innerHTML = [['Diameter dalam', '80 cm'], ['Dalam tangki', `2 × ${H * 100} = ${koma(dT * 100, 0)} cm`], ['Dalam resapan', `4 × ${H * 100} = ${koma(dR * 100, 0)} cm`], ['Isi air tangki', `sekitar ${koma(V)} m³`], ['Pipa masuk dan keluar', '4 inci'], ['Beda tinggi pipa', 'keluar 6 cm lebih rendah']].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('w').textContent = H < 0.75 ? `Tangki ini kecil. Untuk 5 orang dengan 30 liter air siraman per orang per hari, air hanya tinggal sekitar ${koma(hari, 1)} hari, dan makin singkat saat lumpur menumpuk. Rajin sedot, atau tambah cempolong tangki kalau masih bisa.` : `Untuk 5 orang dengan 30 liter air siraman per orang per hari, air tinggal sekitar ${koma(hari, 1)} hari di tangki. Waktu ini berkurang saat lumpur menumpuk, jadi tetap perlu disedot berkala.`;
+}
+function arah() {
+  const { H, lihat } = S, dR = 4 * H, tinggi = dR + 2.1, a = cam.aspect, jauh = Math.max(tinggi / 2 / Math.tan(0.33), 4.3 / 2 / Math.tan(0.33) / a) * 1.05;
+  const [t, d] = { semua: [[0, (1.45 - dR - 0.45) / 2, 0], [0.28, 0.2, 1, jauh]], tangki: [[XT, -H + 0.1, 0], [-0.25, 0.3, 1, Math.max(2.4, 3.6 * H + 1.2) * Math.max(1, 0.8 / a)]], resapan: [[XR, -dR * 0.55, 0], [0.25, 0.25, 1, (dR * 1.1 + 1.6) * Math.max(1, 0.75 / a)]], atas: [[0, 0, -0.1], [0, 1, 0.12, 5 * Math.max(1, 1.2 / a)]] }[lihat];
+  orb.target.set(...t); cam.position.copy(new THREE.Vector3(d[0], d[1], d[2]).normalize().multiplyScalar(d[3])).add(orb.target); orb.update();
+}
+const tombol = (id, k, isi, sesudah) => { $(id).innerHTML = isi.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join(''); const tanda = () => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === String(S[k])); }; tanda();
+  $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; S[k] = { true: true, false: false }[b.dataset.v] ?? (isNaN(b.dataset.v) ? b.dataset.v : +b.dataset.v); tanda(); sesudah(); }; };
+tombol('lihat', 'lihat', [['semua', 'Semua'], ['tangki', 'Tangki'], ['resapan', 'Resapan'], ['atas', 'Dari atas']], arah);
+tombol('mode', 'potong', [['true', 'Terpotong'], ['false', 'Utuh, tanpa tanah']], bangun);
+tombol('tinggi', 'H', [['0.5', '50 cm'], ['1', '100 cm']], () => { bangun(); arah(); });
+function ukur() { const w = el.clientWidth, h = el.clientHeight; ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); arah(); }
+bangun(); ukur(); addEventListener('resize', ukur); $('m').remove();
+const diam = matchMedia('(prefers-reduced-motion: reduce)'), d = new THREE.Object3D(), v = new THREE.Vector3();
+ren.setAnimationLoop(t => {
+  orb.update(); const w = el.clientWidth, h = el.clientHeight, q = diam.matches ? 0 : t / 9000;
+  for (const { c, n, im } of jalur) { for (let i = 0; i < n; i++) { c.getPointAt((i / n + q * 2) % 1, d.position); d.updateMatrix(); im.setMatrixAt(i, d.matrix); } im.instanceMatrix.needsUpdate = true; }
+  ren.render(scene, cam);
+  for (const { e, p } of labels) { v.copy(p).project(cam); e.style.transform = `translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px) translate(-50%,-50%)`; }
+});
+</script>
+</body>
+</html>
